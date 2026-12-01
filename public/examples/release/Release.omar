@@ -1,0 +1,55 @@
+// A worker's revisions go to a reviewer and, directly, to a gate. The gate's
+// release has one writer: the reviewer's approval. So a release always
+// carries a revision the reviewer approved, never just the latest one.
+team Worker[agent : Codex]
+{
+    input brief : string
+    output revision : string
+
+    // @title Draft a revision
+    task agent(brief) -> revision
+        "Revise the change for $(brief). Name the revision in `revision`."
+}
+
+team Reviewer[agent : Claude]
+{
+    input revision : string
+    output approved : string
+    output changes : string
+
+    // @title Review the revision
+    task agent(revision) -> (approved | changes)
+        "Review $(revision). Approve it by setting `approved` to $(revision),
+         or set `changes` to what must change."
+}
+
+team Gate
+{
+    input candidate : string
+    input approved : string
+    output release : string
+    output waiting : string
+    state held : string = ""
+
+    approved -> release
+
+    // @title Track waiting revisions
+    reaction(candidate, approved) -> waiting? {=
+        let mut held: Vec<String> = self.held.split(',')
+            .filter(|r| !r.is_empty()).map(String::from).collect();
+        if let Some(c) = candidate { held.push(c); }
+        if let Some(a) = approved { held.retain(|r| *r != a); }
+        self.held = held.join(",");
+        waiting = Some(self.held.clone());
+    =}
+}
+
+main Release {
+    w = Worker()
+    r = Reviewer()
+    g = Gate()
+
+    w.revision -> r.revision
+    w.revision -> g.candidate
+    r.approved -> g.approved
+}

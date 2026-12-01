@@ -1,0 +1,351 @@
+{
+ "program": "ReleaseRecorded.omar",
+ "omar": "0.4.4 (omar main at 72c97de)",
+ "recorded": "2026-12-01",
+ "note": "Diagram events from the runtime's /v1/events stream. Sequences 0-1 (run setup) were sent before the recorder subscribed. at_ms is when the recorder received each event.",
+ "edges": [
+  {
+   "id": "connection::g.approved::g.release",
+   "kind": "connection",
+   "source": "port::g.approved",
+   "target": "port::g.release",
+   "delay": null
+  },
+  {
+   "id": "connection::w.revision::r.revision",
+   "kind": "connection",
+   "source": "port::w.revision",
+   "target": "port::r.revision",
+   "delay": null
+  },
+  {
+   "id": "connection::w.revision::g.candidate",
+   "kind": "connection",
+   "source": "port::w.revision",
+   "target": "port::g.candidate",
+   "delay": null
+  },
+  {
+   "id": "connection::r.approved::g.approved",
+   "kind": "connection",
+   "source": "port::r.approved",
+   "target": "port::g.approved",
+   "delay": null
+  }
+ ],
+ "events": [
+  {
+   "protocol_version": 1,
+   "sequence": 2,
+   "team": "Release",
+   "tag": null,
+   "kind": "clock_started",
+   "payload": {
+    "clock_origin": 1796098147029
+   },
+   "at_ms": 0
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 3,
+   "team": "Release",
+   "tag": {
+    "timestamp": 1000000000,
+    "microstep": 0
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 250978,
+    "ports": {
+     "w.tick": 1000000000
+    }
+   },
+   "at_ms": 1000
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 4,
+   "team": "Release",
+   "tag": {
+    "timestamp": 1000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "1",
+    "reaction": "reaction::w.reaction.0"
+   },
+   "at_ms": 1000
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 5,
+   "team": "Release",
+   "tag": {
+    "timestamp": 1000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "1",
+    "reaction": "reaction::w.reaction.0",
+    "writes": {
+     "w.made": 1,
+     "w.revision": "rev-1"
+    }
+   },
+   "at_ms": 1008
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 6,
+   "team": "Release",
+   "tag": {
+    "timestamp": 1000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "2",
+    "reaction": "reaction::r.reaction.0"
+   },
+   "at_ms": 1008
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 7,
+   "team": "Release",
+   "tag": {
+    "timestamp": 1000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "2",
+    "reaction": "reaction::r.reaction.0",
+    "writes": {
+     "r.approved": "rev-1"
+    }
+   },
+   "at_ms": 4015
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 8,
+   "team": "Release",
+   "tag": {
+    "timestamp": 1000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "3",
+    "reaction": "reaction::g.reaction.0"
+   },
+   "at_ms": 4015
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 9,
+   "team": "Release",
+   "tag": {
+    "timestamp": 1000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "3",
+    "reaction": "reaction::g.reaction.0",
+    "writes": {
+     "g.held": "",
+     "g.waiting": ""
+    }
+   },
+   "at_ms": 4021
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 10,
+   "team": "Release",
+   "tag": {
+    "timestamp": 3000000000,
+    "microstep": 0
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 1021956775,
+    "ports": {
+     "w.tick": 3000000000
+    }
+   },
+   "at_ms": 4021
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 11,
+   "team": "Release",
+   "tag": {
+    "timestamp": 3000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "4",
+    "reaction": "reaction::w.reaction.0"
+   },
+   "at_ms": 4021
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 12,
+   "team": "Release",
+   "tag": {
+    "timestamp": 3000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "4",
+    "reaction": "reaction::w.reaction.0",
+    "writes": {
+     "w.made": 2,
+     "w.revision": "rev-2"
+    }
+   },
+   "at_ms": 4033
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 13,
+   "team": "Release",
+   "tag": {
+    "timestamp": 3000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "5",
+    "reaction": "reaction::r.reaction.0"
+   },
+   "at_ms": 4033
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 14,
+   "team": "Release",
+   "tag": {
+    "timestamp": 3000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "5",
+    "reaction": "reaction::r.reaction.0",
+    "writes": {
+     "r.approved": "rev-2"
+    }
+   },
+   "at_ms": 4641
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 15,
+   "team": "Release",
+   "tag": {
+    "timestamp": 3000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "6",
+    "reaction": "reaction::g.reaction.0"
+   },
+   "at_ms": 4641
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 16,
+   "team": "Release",
+   "tag": {
+    "timestamp": 3000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "6",
+    "reaction": "reaction::g.reaction.0",
+    "writes": {
+     "g.held": "",
+     "g.waiting": ""
+    }
+   },
+   "at_ms": 4647
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 17,
+   "team": "Release",
+   "tag": {
+    "timestamp": 5000000000,
+    "microstep": 0
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 288795,
+    "ports": {
+     "w.tick": 5000000000
+    }
+   },
+   "at_ms": 5000
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 18,
+   "team": "Release",
+   "tag": {
+    "timestamp": 5000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "7",
+    "reaction": "reaction::w.reaction.0"
+   },
+   "at_ms": 5000
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 19,
+   "team": "Release",
+   "tag": {
+    "timestamp": 5000000000,
+    "microstep": 0
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "7",
+    "reaction": "reaction::w.reaction.0",
+    "writes": {
+     "w.made": 2
+    }
+   },
+   "at_ms": 5007
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 20,
+   "team": "Release",
+   "tag": null,
+   "kind": "run_completed",
+   "payload": {
+    "outputs": {
+     "g.release": "rev-2",
+     "g.waiting": "",
+     "r.approved": "rev-2",
+     "w.revision": "rev-2"
+    }
+   },
+   "at_ms": 5253
+  }
+ ]
+}

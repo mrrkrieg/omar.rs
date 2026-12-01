@@ -1,0 +1,15 @@
+{
+  "lemmas": "theorem gate_release (e : Execution) (hv : Valid topology e) :\n    ∀ g v, e.present g \"g.release\" = some v →\n      e.present g \"g.approved\" = some v := by\n  intro g v hp\n  rcases present_from hv hp with ⟨_, id, hw, -⟩ | ⟨c, hc, g', hg, hs⟩ | ⟨port, hport, hn, hk, -⟩\n  · simp [topology, Topology.writers, Topology.Reaction.mayWrite] at hw\n  · simp [topology, Topology.sources] at hc\n    subst hc\n    simpa [Tag.after] using hg ▸ hs\n  · simp [topology] at hport\n    rcases hport with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp_all\n",
+  "properties": [
+    {
+      "name": "released_only_if_approved",
+      "statement": "∀ g v, e.present g \"g.release\" = some v →\n      e.present g \"g.approved\" = some v",
+      "proof": "by\n  intro g v hp\n  rcases present_from hv hp with ⟨_, id, hw, -⟩ | ⟨c, hc, g', hg, hs⟩ | ⟨port, hport, hn, hk, -⟩\n  · simp [topology, Topology.writers, Topology.Reaction.mayWrite] at hw\n  · simp [topology, Topology.sources] at hc\n    subst hc\n    simpa [Tag.after] using hg ▸ hs\n  · simp [topology] at hport\n    rcases hport with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp_all\n"
+    },
+    {
+      "name": "released_only_if_reviewer_approved",
+      "statement": "∀ g v, e.present g \"g.release\" = some v →\n      e.present g \"r.approved\" = some v ∨ g = Tag.zero",
+      "proof": "by\n  intro g v hp\n  have ha := gate_release e hv g v hp\n  rcases present_from hv ha with ⟨_, id, hw, -⟩ | ⟨c, hc, g', hg, hs⟩ | ⟨port, -, -, -, h0⟩\n  · simp [topology, Topology.writers, Topology.Reaction.mayWrite] at hw\n  · simp [topology, Topology.sources] at hc\n    subst hc\n    left\n    simpa [Tag.after] using hg ▸ hs\n  · exact Or.inr h0\n"
+    }
+  ]
+}

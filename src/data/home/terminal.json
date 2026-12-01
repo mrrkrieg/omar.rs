@@ -1,0 +1,67 @@
+[
+ {
+  "t": 0,
+  "kind": "command",
+  "text": "omarc --prove Release.omar properties.json verdicts.json"
+ },
+ {
+  "t": 957,
+  "kind": "output",
+  "text": "proved 2 of 2 properties of Release.omar"
+ },
+ {
+  "t": 958,
+  "kind": "exit",
+  "text": "0"
+ },
+ {
+  "t": 958,
+  "kind": "command",
+  "text": "omar run ReleaseRecorded.omar --replace --fg"
+ },
+ {
+  "t": 1227,
+  "kind": "output",
+  "text": "Started session warm-zephyr; omar down -s warm-zephyr stops it"
+ },
+ {
+  "t": 7796,
+  "kind": "output",
+  "text": "Topology 'Release' completed"
+ },
+ {
+  "t": 7796,
+  "kind": "output",
+  "text": "Output g.release = \"rev-2\""
+ },
+ {
+  "t": 7796,
+  "kind": "output",
+  "text": "Output g.waiting = \"\""
+ },
+ {
+  "t": 7796,
+  "kind": "output",
+  "text": "Output r.approved = \"rev-2\""
+ },
+ {
+  "t": 7796,
+  "kind": "output",
+  "text": "Output w.revision = \"rev-2\""
+ },
+ {
+  "t": 7796,
+  "kind": "output",
+  "text": "State g.held = \"\""
+ },
+ {
+  "t": 7796,
+  "kind": "output",
+  "text": "State w.made = 2"
+ },
+ {
+  "t": 7797,
+  "kind": "exit",
+  "text": "0"
+ }
+]

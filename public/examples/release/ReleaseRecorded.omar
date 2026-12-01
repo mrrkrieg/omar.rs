@@ -1,0 +1,66 @@
+// Release.omar with the worker and the reviewer written as code, so it runs
+// without a model. The wiring, and so the proof, are the same.
+team Worker
+{
+    timer tick(1s, 2s)
+    output revision : string
+    state made : int = 0
+
+    // @title Draft a revision
+    reaction(tick) -> revision? {=
+        if self.made < 2 {
+            self.made += 1;
+            revision = Some(format!("rev-{}", self.made));
+        } else {
+            request_stop();
+        }
+    =}
+}
+
+team Reviewer
+{
+    input revision : string
+    output approved : string
+    output changes : string
+
+    // @title Review the revision
+    // @desc rev-1 takes 3 s to review, so rev-2 falls due before its verdict.
+    reaction(revision) -> (approved | changes) {=
+        if let Some(r) = revision {
+            let secs = if r == "rev-1" { 3000 } else { 600 };
+            std::thread::sleep(std::time::Duration::from_millis(secs));
+            approved = Some(r);
+        }
+    =}
+}
+
+team Gate
+{
+    input candidate : string
+    input approved : string
+    output release : string
+    output waiting : string
+    state held : string = ""
+
+    approved -> release
+
+    // @title Track waiting revisions
+    reaction(candidate, approved) -> waiting? {=
+        let mut held: Vec<String> = self.held.split(',')
+            .filter(|r| !r.is_empty()).map(String::from).collect();
+        if let Some(c) = candidate { held.push(c); }
+        if let Some(a) = approved { held.retain(|r| *r != a); }
+        self.held = held.join(",");
+        waiting = Some(self.held.clone());
+    =}
+}
+
+main Release {
+    w = Worker()
+    r = Reviewer()
+    g = Gate()
+
+    w.revision -> r.revision
+    w.revision -> g.candidate
+    r.approved -> g.approved
+}

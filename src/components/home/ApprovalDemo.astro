@@ -1,0 +1,965 @@
+---
+import RoleIcon from "./RoleIcon.astro";
+import { recordedMeta } from "../../lib/release-demo";
+
+const base = import.meta.env.BASE_URL;
+const example = `${base}examples/release/`;
+
+type Box = { x: number; y: number };
+type Wire = { d: string; label: [number, number]; value: [number, number]; text: string; anchor?: "start" | "middle" };
+type Layout = {
+  name: "wide" | "narrow";
+  width: number;
+  height: number;
+  node: { w: number; h: number; compact: boolean };
+  nodes: Record<"w" | "r" | "g", Box>;
+  wires: Record<string, Wire>;
+  release: { d: string; pill: [number, number] };
+};
+const layouts: Layout[] = [
+  {
+    name: "wide",
+    width: 780,
+    height: 352,
+    node: { w: 208, h: 108, compact: false },
+    nodes: { w: { x: 16, y: 168 }, r: { x: 286, y: 20 }, g: { x: 556, y: 168 } },
+    wires: {
+      "connection::w.revision::r.revision": {
+        d: "M120 168 C120 92 190 74 286 74",
+        label: [206, 126],
+        value: [206, 144],
+        text: "revision",
+        anchor: "middle",
+      },
+      "connection::r.approved::g.approved": {
+        d: "M494 74 C590 74 660 92 660 168",
+        label: [574, 126],
+        value: [574, 144],
+        text: "approved",
+        anchor: "middle",
+      },
+      "connection::w.revision::g.candidate": {
+        d: "M224 238 L556 238",
+        label: [390, 228],
+        value: [390, 258],
+        text: "candidate · direct",
+        anchor: "middle",
+      },
+    },
+    release: { d: "M660 276 L660 304", pill: [660, 326] },
+  },
+  {
+    name: "narrow",
+    width: 360,
+    height: 372,
+    node: { w: 168, h: 88, compact: true },
+    nodes: { w: { x: 12, y: 12 }, r: { x: 180, y: 142 }, g: { x: 12, y: 272 } },
+    wires: {
+      "connection::w.revision::r.revision": {
+        d: "M150 100 C150 124 264 118 264 142",
+        label: [292, 104],
+        value: [292, 122],
+        text: "revision",
+        anchor: "middle",
+      },
+      "connection::r.approved::g.approved": {
+        d: "M264 230 C264 270 232 300 180 300",
+        label: [314, 262],
+        value: [314, 280],
+        text: "approved",
+        anchor: "middle",
+      },
+      "connection::w.revision::g.candidate": {
+        d: "M40 100 L40 272",
+        label: [52, 182],
+        value: [52, 200],
+        text: "candidate",
+        anchor: "start",
+      },
+    },
+    release: { d: "M180 340 L222 340", pill: [274, 342] },
+  },
+];
+const roles = [
+  { id: "w", icon: "worker", name: "Worker", backend: "Codex", mark: "openai" },
+  { id: "r", icon: "reviewer", name: "Reviewer", backend: "Claude Code", mark: "anthropic" },
+  { id: "g", icon: "gate", name: "Gate", backend: "Code step", mark: null },
+] as const;
+---
+
+<div class="approval-demo" data-demo>
+  <div class="demo-head">
+    <span class="demo-mode" data-mode-label>Real runtime trace</span>
+    <div class="mode-switch" role="group" aria-label="Demo source">
+      <button type="button" data-mode="sim" aria-pressed="false">Try it</button>
+      <button type="button" data-mode="recorded" aria-pressed="true"
+        >Recorded run</button
+      >
+    </div>
+  </div>
+
+  <div class="graph-frame">
+    <span class="demo-file">Release.omar</span>
+    {
+      layouts.map((layout) => (
+        <svg
+          class={`release-graph release-graph-${layout.name}`}
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          role="img"
+          aria-label="Worker sends each revision to Reviewer and, directly, to Gate. Reviewer's approval goes to Gate, and Gate releases only an approved revision."
+        >
+          <defs>
+            <marker
+              id={`arrow-${layout.name}`}
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0L10 5L0 10z" fill="currentColor" />
+            </marker>
+          </defs>
+          {Object.entries(layout.wires).map(([id, wire]) => (
+            <g class="wire" data-wire={id}>
+              <path
+                class="wire-path"
+                d={wire.d}
+                marker-end={`url(#arrow-${layout.name})`}
+              />
+              <text class="wire-label" x={wire.label[0]} y={wire.label[1]} text-anchor={wire.anchor}>
+                {wire.text}
+              </text>
+              <text class="wire-value" data-wire-value x={wire.value[0]} y={wire.value[1]} text-anchor={wire.anchor} />
+            </g>
+          ))}
+          <g class="wire release-wire" data-wire="connection::g.approved::g.release">
+            <path class="wire-path" d={layout.release.d} marker-end={`url(#arrow-${layout.name})`} />
+            <g class="release-pill" transform={`translate(${layout.release.pill[0]} ${layout.release.pill[1]})`}>
+              <rect x="-50" y="-17" width="100" height="30" rx="15" />
+              <text class="release-text" data-release text-anchor="middle" y="3">release</text>
+            </g>
+          </g>
+          {roles.map((role) => {
+            const box = layout.nodes[role.id];
+            const { w, h, compact } = layout.node;
+            const t = compact
+              ? { icon: [12, 11, 20], name: [40, 27], mark: [14, 37, 15], backend: [36, 49], status: [14, 74] }
+              : { icon: [16, 15, 22], name: [48, 34], mark: [16, 48, 17], backend: [42, 62], status: [16, 92] };
+            return (
+              <g class:list={["node", { compact }]} data-node={role.id} transform={`translate(${box.x} ${box.y})`}>
+                <rect class="node-box" width={w} height={h} rx="12" />
+                <RoleIcon name={role.icon} svg x={t.icon[0]} y={t.icon[1]} size={t.icon[2]} />
+                <text class="node-name" x={t.name[0]} y={t.name[1]}>{role.name}</text>
+                {role.mark ? (
+                  <image
+                    class="node-mark"
+                    href={`${base}logos/backends/${role.mark}.svg`}
+                    x={t.mark[0]}
+                    y={t.mark[1]}
+                    width={t.mark[2]}
+                    height={t.mark[2]}
+                  />
+                ) : (
+                  <text class="node-code" x={t.mark[0]} y={t.backend[1]}>{"{=}"}</text>
+                )}
+                <text class="node-backend" x={t.backend[0]} y={t.backend[1]}>{role.backend}</text>
+                <text class="node-status" data-status x={t.status[0]} y={t.status[1]}>idle</text>
+              </g>
+            );
+          })}
+          <circle class="token" data-token r="6" cx="-20" cy="-20" />
+        </svg>
+      ))
+    }
+  </div>
+
+  <div class="demo-bar">
+    <div class="player" role="group" aria-label="Playback">
+      <button type="button" data-play aria-label="Play">Play</button>
+      <button type="button" data-step>Step</button>
+      <button type="button" data-replay>Replay</button>
+    </div>
+    <p class="clock" data-clock aria-hidden="true">tag — · lag 0.0 s</p>
+  </div>
+
+  <div class="verdict" data-verdict hidden>
+    <p data-verdict-prompt>The reviewer is holding rev-1.</p>
+    <div class="verdict-actions">
+      <button type="button" class="verdict-approve" data-approve>Approve</button>
+      <button type="button" data-send-back>Send back</button>
+    </div>
+    <p class="verdict-hint">
+      Hold the verdict past 3 s to watch rev-2 queue up behind it.
+    </p>
+  </div>
+
+  <ol class="revisions" data-revisions aria-label="Revisions"></ol>
+
+  <p class="sr-only" aria-live="polite" data-announce></p>
+
+  <details class="trace" data-trace>
+    <summary>
+      <RoleIcon name="trace" size={18} />
+      Inspect the trace <span class="trace-count" data-trace-count></span>
+    </summary>
+    <p class="trace-source" data-trace-source>
+      Recorded from the runtime: <code>{recordedMeta.program}</code> on omar {
+        recordedMeta.omar
+      }. Wire hops are derived from the program's connections. <a
+        href={`${example}release-trace.json`}>Raw events</a
+      >
+    </p>
+    <ol class="trace-list" data-trace-list></ol>
+  </details>
+</div>
+
+<script>
+  import {
+    Simulation,
+    recordedEvents,
+    tagLabel,
+    view,
+    type TraceEvent,
+  } from "../../lib/release-demo";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-demo]")) {
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const $$ = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
+
+    let mode: "recorded" | "sim" = "recorded";
+    let sim: Simulation | null = null;
+    let events: TraceEvent[] = recordedEvents;
+    let applied = 0;
+    let clock = 0;
+    let playing = false;
+    let last = 0;
+    let frame = 0;
+    /** Milliseconds the clock stands still so one event's state can be read. */
+    let hold = 0;
+
+    const describe = (event: TraceEvent): string => {
+      const p = event.payload as Record<string, any>;
+      const who = String(p.reaction ?? "").replace("reaction::", "");
+      const name = { w: "Worker", r: "Reviewer", g: "Gate" }[who[0]] ?? who;
+      switch (event.kind) {
+        case "clock_started":
+          return "Run clock started";
+        case "tag_advanced":
+          return `Tag ${tagLabel(event.tag)} opens${p.lag > 1e8 ? `, ${(p.lag / 1e9).toFixed(2)} s late` : ""}`;
+        case "reaction_started":
+          return `${name} starts`;
+        case "reaction_completed": {
+          const writes = Object.entries(p.writes ?? {})
+            .filter(([k]) => !k.endsWith(".made") && !k.endsWith(".held"))
+            .map(([k, v]) => `${k} = ${JSON.stringify(v)}`);
+          return `${name} completes${writes.length ? ": " + writes.join(", ") : ""}`;
+        }
+        case "wire":
+          return `Wire carries ${JSON.stringify(p.value)}: ${p.from} → ${p.to}`;
+        case "run_completed":
+          return "Run completed";
+        default:
+          return event.kind;
+      }
+    };
+
+    const traceList = $<HTMLOListElement>("[data-trace-list]");
+    const renderTrace = () => {
+      traceList.replaceChildren(
+        ...events.slice(0, applied).map((event, i) => {
+          const li = document.createElement("li");
+          li.className = `trace-row trace-${event.source}`;
+          const details = document.createElement("details");
+          const summary = document.createElement("summary");
+          summary.innerHTML = `<span class="trace-tag">${tagLabel(event.tag)}</span><span class="trace-text"></span><span class="trace-badge">${
+            event.source === "derived" ? "wire" : event.source === "simulated" ? "sim" : "#" + event.sequence
+          }</span>`;
+          summary.querySelector(".trace-text")!.textContent = describe(event);
+          const pre = document.createElement("pre");
+          pre.textContent = JSON.stringify(
+            { sequence: event.sequence, kind: event.kind, tag: event.tag, payload: event.payload, source: event.source },
+            null,
+            2,
+          );
+          details.append(summary, pre);
+          li.append(details);
+          if (i === applied - 1) li.classList.add("latest");
+          return li;
+        }),
+      );
+      $("[data-trace-count]").textContent = `${applied} event${applied === 1 ? "" : "s"}`;
+    };
+
+    const moveToken = (edge: string) => {
+      if (reduce.matches) return;
+      for (const svg of $$<SVGSVGElement>(".release-graph")) {
+        const path = svg.querySelector<SVGPathElement>(`[data-wire="${edge}"] .wire-path`);
+        const token = svg.querySelector<SVGCircleElement>("[data-token]");
+        if (!path || !token) continue;
+        const length = path.getTotalLength();
+        const start = performance.now();
+        const run = (now: number) => {
+          const t = Math.min(1, (now - start) / 380);
+          const point = path.getPointAtLength(length * t);
+          token.setAttribute("cx", String(point.x));
+          token.setAttribute("cy", String(point.y));
+          token.classList.toggle("visible", t < 1);
+          if (t < 1) requestAnimationFrame(run);
+        };
+        requestAnimationFrame(run);
+      }
+    };
+
+    const announce = $("[data-announce]");
+    let announced = -1;
+
+    const render = () => {
+      const v = view(events.slice(0, applied), clock);
+      for (const svg of $$(".release-graph")) {
+        for (const node of svg.querySelectorAll<SVGGElement>("[data-node]")) {
+          const id = node.dataset.node as "w" | "r" | "g";
+          node.dataset.state = v.nodes[id];
+          const status = node.querySelector("[data-status]")!;
+          const p = v.ports;
+          status.textContent =
+            id === "w"
+              ? v.nodes.w === "running" ? "drafting" : p["w.revision"] ? `wrote ${p["w.revision"]}` : "idle"
+              : id === "r"
+                ? v.nodes.r === "running" ? `reviewing ${p["r.revision"] ?? ""}` : p["r.approved"] ? `approved ${p["r.approved"]}` : p["r.changes"] ? "sent back" : "idle"
+                : p["g.release"] ? `released ${p["g.release"]}` : p["g.candidate"] ? `holding ${p["g.candidate"]}` : "idle";
+        }
+        for (const wire of svg.querySelectorAll<SVGGElement>("[data-wire]")) {
+          const id = wire.dataset.wire!;
+          const to = id.split("::")[2];
+          const value = v.ports[to];
+          wire.classList.toggle("carried", value !== undefined);
+          wire.classList.toggle("carrying", v.carrying.includes(id));
+          const label = wire.querySelector("[data-wire-value]");
+          if (label) label.textContent = value === undefined ? "" : String(value);
+        }
+        const release = svg.querySelector("[data-release]")!;
+        release.textContent = v.ports["g.release"] ? `release ${v.ports["g.release"]}` : "release";
+      }
+      $("[data-clock]").textContent =
+        `t ${(clock / 1000).toFixed(1)} s · tag ${tagLabel(v.tag)} · lag ${(v.lag / 1e9).toFixed(2)} s`;
+
+      $("[data-revisions]").replaceChildren(
+        ...v.revisions.map((r) => {
+          const li = document.createElement("li");
+          li.className = `revision revision-${r.state.replace(" ", "-")}`;
+          li.innerHTML = `<strong></strong><span class="revision-state"></span><span class="revision-note"></span>`;
+          li.querySelector("strong")!.textContent = r.id;
+          li.querySelector(".revision-state")!.textContent = r.state;
+          li.querySelector(".revision-note")!.textContent = r.note;
+          return li;
+        }),
+      );
+
+      const verdict = $<HTMLElement>("[data-verdict]");
+      const awaiting = mode === "sim" && sim?.awaitingVerdict && applied === events.length;
+      verdict.hidden = !awaiting;
+      if (awaiting) {
+        const rev = v.awaitingVerdict || v.ports["r.revision"];
+        $("[data-verdict-prompt]").textContent = `The reviewer is holding ${rev}. Release waits for your verdict.`;
+        $("[data-approve]").textContent = `Approve ${rev}`;
+      }
+      const done = applied === events.length && (mode === "recorded" || v.status === "completed");
+      $<HTMLButtonElement>("[data-step]").disabled = applied === events.length;
+      const play = $<HTMLButtonElement>("[data-play]");
+      play.textContent = playing ? "Pause" : "Play";
+      play.setAttribute("aria-label", playing ? "Pause" : "Play");
+      play.disabled = done && !playing;
+
+      if (applied - 1 !== announced && applied > 0) {
+        announced = applied - 1;
+        const event = events[applied - 1];
+        const queued = v.revisions.find((r) => r.state === "queued");
+        announce.textContent = describe(event) + (queued ? `. ${queued.id} is queued.` : "");
+        const edge = v.carrying[0];
+        if (edge) moveToken(edge);
+      }
+      renderTrace();
+    };
+
+    const advance = () => {
+      if (sim && applied === events.length && sim.pendingTickAt !== null && clock >= sim.pendingTickAt) {
+        sim.tick(clock);
+        events = sim.events;
+      }
+      while (applied < events.length && events[applied].at <= clock) {
+        applied += 1;
+        render();
+        // Events of one moment still play one at a time, motion or not: the
+        // clock stands still while each state is on screen.
+        if (applied < events.length && events[applied].at <= clock) {
+          hold = events[applied].source === "derived" ? 420 : 300;
+          break;
+        }
+      }
+    };
+
+    const loop = (now: number) => {
+      if (!playing) return;
+      let dt = now - last;
+      last = now;
+      const held = Math.min(hold, dt);
+      hold -= held;
+      dt -= held;
+      clock += dt;
+      if (hold <= 0) advance();
+      const finished = applied === events.length && (mode === "recorded" || !sim || (sim.pendingTickAt === null && !sim.awaitingVerdict));
+      render();
+      if (finished) {
+        const hadFocus = root.contains(document.activeElement) || document.activeElement === document.body;
+        playing = false;
+        render();
+        // Play is disabled at the end; keep a keyboard user inside the demo.
+        if (hadFocus) $<HTMLButtonElement>("[data-replay]").focus({ preventScroll: true });
+        return;
+      }
+      frame = requestAnimationFrame(loop);
+    };
+
+    const play = () => {
+      if (playing) return;
+      playing = true;
+      last = performance.now();
+      frame = requestAnimationFrame(loop);
+      render();
+    };
+    const pause = () => {
+      playing = false;
+      cancelAnimationFrame(frame);
+      render();
+    };
+    const reset = (next: "recorded" | "sim") => {
+      pause();
+      mode = next;
+      clock = 0;
+      hold = 0;
+      applied = 0;
+      announced = -1;
+      if (next === "sim") {
+        sim = new Simulation();
+        sim.start();
+        events = sim.events;
+      } else {
+        sim = null;
+        events = recordedEvents;
+      }
+      $("[data-mode-label]").textContent = next === "sim" ? "Simulation · your verdicts" : "Real runtime trace";
+      $("[data-trace-source]").hidden = next === "sim";
+      for (const b of $$<HTMLButtonElement>("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === next));
+      render();
+    };
+
+    $("[data-play]").addEventListener("click", () => (playing ? pause() : play()));
+    $("[data-step]").addEventListener("click", () => {
+      pause();
+      if (applied < events.length) {
+        clock = Math.max(clock, events[applied].at);
+        applied += 1;
+        render();
+      }
+    });
+    $("[data-replay]").addEventListener("click", () => {
+      reset(mode);
+      play();
+    });
+    for (const b of $$<HTMLButtonElement>("[data-mode]")) {
+      b.addEventListener("click", () => {
+        reset(b.dataset.mode as "recorded" | "sim");
+        play();
+      });
+    }
+    const decide = (approve: boolean) => {
+      if (!sim) return;
+      sim.verdict(clock, approve);
+      events = sim.events;
+      play();
+      $<HTMLButtonElement>("[data-play]").focus();
+    };
+    $("[data-approve]").addEventListener("click", () => decide(true));
+    $("[data-send-back]").addEventListener("click", () => decide(false));
+
+    // "Try the demo" anywhere on the page hands the visitor the verdicts.
+    for (const trigger of document.querySelectorAll<HTMLElement>("[data-try-demo]")) {
+      trigger.addEventListener("click", (event) => {
+        event.preventDefault();
+        reset("sim");
+        play();
+        root.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "nearest" });
+        root.querySelector<HTMLElement>("[data-play]")?.focus({ preventScroll: true });
+      });
+    }
+
+    reset("recorded");
+    // Play the recording once when the demo is on screen, unless motion is reduced.
+    if (!reduce.matches) {
+      const seen = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          seen.disconnect();
+          if (mode === "recorded" && applied === 0) play();
+        }
+      });
+      seen.observe(root);
+    }
+  }
+</script>
+
+<style>
+  .approval-demo {
+    --line: #3a3a40;
+    --ink: #f4f1ea;
+    --ink-dim: #a9a6a0;
+    --running: #f2c14e;
+    --done: #7fd6a4;
+    --sent: #f08c7a;
+    display: grid;
+    gap: 0.9rem;
+    color: var(--ink);
+    min-width: 0;
+  }
+
+  .demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .demo-file {
+    display: block;
+    padding: 0.2rem 0.4rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-dim);
+  }
+
+  .demo-mode {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .mode-switch button {
+    border-radius: 999px;
+  }
+
+  .mode-switch button[aria-pressed="true"] {
+    background: #26262b;
+    color: var(--ink);
+  }
+
+  button {
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+    min-height: 2.25rem;
+  }
+
+  .mode-switch button {
+    border: 0;
+  }
+
+  button:hover:not(:disabled) {
+    border-color: #6b6b73;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .graph-frame {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background:
+      radial-gradient(circle at 1px 1px, #26262b 1px, transparent 0) 0 0 / 22px
+        22px,
+      #111113;
+    padding: 0.5rem;
+  }
+
+  .release-graph {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .release-graph-narrow {
+    display: none;
+  }
+
+  @media (max-width: 560px) {
+    .release-graph-wide {
+      display: none;
+    }
+
+    .release-graph-narrow {
+      display: block;
+    }
+  }
+
+  .wire {
+    color: #6b6b73;
+  }
+
+  .wire-path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    transition: color 0.3s ease;
+  }
+
+  .wire.carried {
+    color: #d9d5cc;
+  }
+
+  .wire.carrying {
+    color: #ffffff;
+  }
+
+  .wire.carrying .wire-path {
+    stroke-width: 3;
+  }
+
+  .wire-label {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    fill: var(--ink-dim);
+  }
+
+  .wire-value {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+
+  .release-pill rect {
+    fill: #17171a;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .release-text {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--ink-dim);
+  }
+
+  .release-wire.carried .release-text {
+    fill: var(--done);
+    font-weight: 600;
+  }
+
+  .release-wire.carried {
+    color: var(--done);
+  }
+
+  .node {
+    color: var(--ink);
+  }
+
+  .node-box {
+    fill: #18181b;
+    stroke: #55555c;
+    stroke-width: 1.5;
+    transition:
+      stroke 0.3s ease,
+      fill 0.3s ease;
+  }
+
+  .node[data-state="running"] .node-box {
+    stroke: var(--running);
+    stroke-width: 2.5;
+    fill: #221f17;
+  }
+
+  .node[data-state="done"] .node-box {
+    stroke: var(--done);
+  }
+
+  .node-name {
+    font-size: 19px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+
+  .node-backend,
+  .node-code {
+    font-size: 15px;
+    fill: var(--ink-dim);
+  }
+
+  .node-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .node-status {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    fill: var(--ink);
+  }
+
+  .node.compact .node-name {
+    font-size: 16px;
+  }
+
+  .node.compact .node-backend {
+    font-size: 13px;
+  }
+
+  .node.compact .node-status {
+    font-size: 13px;
+  }
+
+  .compact ~ .wire-label,
+  .release-graph-narrow .wire-label,
+  .release-graph-narrow .wire-value {
+    font-size: 13px;
+  }
+
+  .node[data-state="running"] .node-status {
+    fill: var(--running);
+  }
+
+  .token {
+    fill: #ffffff;
+    opacity: 0;
+  }
+
+  .token.visible {
+    opacity: 1;
+  }
+
+  .demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+  }
+
+  .player {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .clock {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-dim);
+  }
+
+  .verdict[hidden] {
+    display: none;
+  }
+
+  .verdict {
+    border: 1px solid #5b4f2a;
+    background: #1d1a12;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .verdict p {
+    font-size: 0.92rem;
+  }
+
+  .verdict-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .verdict-approve {
+    background: #f4f1ea;
+    color: #111113;
+    border-color: #f4f1ea;
+    font-weight: 600;
+  }
+
+  .verdict .verdict-hint {
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+  }
+
+  .revisions {
+    list-style: none;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .revisions:empty {
+    display: none;
+  }
+
+  :global(.revision) {
+    display: grid;
+    grid-template-columns: 3.6rem 6.2rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    background: #18181b;
+    border-left: 3px solid #55555c;
+  }
+
+  :global(.revision strong) {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  :global(.revision-state) {
+    font-weight: 600;
+  }
+
+  :global(.revision-note) {
+    color: var(--ink-dim);
+  }
+
+  :global(.revision-in-review) {
+    border-left-color: var(--running);
+  }
+  :global(.revision-queued) {
+    border-left-color: #8a8a93;
+    border-left-style: dashed;
+  }
+  :global(.revision-eligible) {
+    border-left-color: #d9d5cc;
+  }
+  :global(.revision-released) {
+    border-left-color: var(--done);
+  }
+  :global(.revision-sent-back) {
+    border-left-color: var(--sent);
+  }
+
+  @media (max-width: 560px) {
+    :global(.revision) {
+      grid-template-columns: 3.4rem 1fr;
+    }
+    :global(.revision-note) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .trace {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #111113;
+  }
+
+  .trace > summary {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .trace-count {
+    font-weight: 400;
+    color: var(--ink-dim);
+    font-size: 0.8rem;
+  }
+
+  .trace-source {
+    padding: 0 1rem 0.6rem;
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+  }
+
+  .trace-source a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .trace-list {
+    list-style: none;
+    max-height: 18rem;
+    overflow: auto;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+  }
+
+  :global(.trace-row summary) {
+    display: grid;
+    grid-template-columns: 4.2rem 1fr auto;
+    gap: 0.6rem;
+    padding: 0.35rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  :global(.trace-row summary::-webkit-details-marker) {
+    display: none;
+  }
+
+  :global(.trace-row.latest summary) {
+    background: #1c1c20;
+  }
+
+  :global(.trace-tag),
+  :global(.trace-badge) {
+    font-family: var(--font-mono);
+    color: var(--ink-dim);
+  }
+
+  :global(.trace-derived .trace-text) {
+    color: var(--ink-dim);
+  }
+
+  :global(.trace-row pre) {
+    margin: 0 1rem 0.5rem;
+    font-size: 0.75rem;
+    background: #0b0b0c;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wire-path,
+    .node-box {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+// Replays a recorded terminal session line by line, at the recorded pace
+// (long waits shortened and marked). With reduced motion, or without
+// JavaScript, the whole session shows at once.
+import lines from "../../data/home/terminal.json";
+---
+
+<figure class="recorded-terminal" data-terminal>
+  <div class="terminal-bar">
+    <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="terminal-title">Recorded session</span>
+    <button type="button" data-terminal-replay>Replay</button>
+  </div>
+  <pre class="terminal-body" data-terminal-body>{
+      lines
+        .filter((line) => line.kind !== "exit")
+        .map((line) =>
+          line.kind === "command" ? `$ ${line.text}\n` : `${line.text}\n`,
+        )
+        .join("")
+    }</pre>
+  <figcaption>
+    Real output, with each line shown when it appeared. Long waits are shortened and marked.
+  </figcaption>
+</figure>
+
+<script>
+  import lines from "../../data/home/terminal.json";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const MAX_GAP = 1400;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-terminal]")) {
+    const body = root.querySelector<HTMLElement>("[data-terminal-body]")!;
+    const shown = lines.filter((line) => line.kind !== "exit");
+    let timers: number[] = [];
+
+    const row = (line: (typeof shown)[number], gap: number) => {
+      const span = document.createElement("span");
+      span.className = `terminal-${line.kind}`;
+      if (line.kind === "command") {
+        const prompt = document.createElement("span");
+        prompt.className = "terminal-prompt";
+        prompt.textContent = "$ ";
+        span.append(prompt, line.text);
+      } else {
+        span.textContent = line.text;
+      }
+      if (gap > MAX_GAP) {
+        const note = document.createElement("span");
+        note.className = "terminal-gap";
+        note.textContent = `  … ${(gap / 1000).toFixed(1)} s`;
+        span.append(note);
+      }
+      span.append("\n");
+      return span;
+    };
+
+    const play = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      body.replaceChildren();
+      if (reduce.matches) {
+        let previous = 0;
+        for (const line of shown) {
+          body.append(row(line, line.t - previous));
+          previous = line.t;
+        }
+        return;
+      }
+      let at = 0;
+      let previous = 0;
+      for (const line of shown) {
+        const gap = line.t - previous;
+        previous = line.t;
+        at += Math.min(gap, MAX_GAP) + (line.kind === "command" ? 500 : 60);
+        timers.push(window.setTimeout(() => body.append(row(line, gap)), at));
+      }
+    };
+
+    root.querySelector("[data-terminal-replay]")!.addEventListener("click", play);
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        seen.disconnect();
+        play();
+      }
+    });
+    seen.observe(root);
+  }
+</script>
+
+<style>
+  .recorded-terminal {
+    margin: 0;
+    border: 1px solid #34343a;
+    border-radius: 12px;
+    background: #0b0b0c;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #26262b;
+  }
+
+  .terminal-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .terminal-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3a3a40;
+  }
+
+  .terminal-title {
+    flex: 1;
+    font-size: 0.78rem;
+    color: #a9a6a0;
+  }
+
+  .terminal-bar button {
+    font: inherit;
+    font-size: 0.78rem;
+    color: #f4f1ea;
+    background: transparent;
+    border: 1px solid #3a3a40;
+    border-radius: 6px;
+    padding: 0.25rem 0.6rem;
+    cursor: pointer;
+  }
+
+  .terminal-body {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    min-height: 15.5rem;
+    padding: 1rem 1.1rem;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: #e6e2da;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .terminal-body :global(.terminal-command) {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .terminal-body :global(.terminal-prompt) {
+    color: #8a8a93;
+    user-select: none;
+  }
+
+  .terminal-body :global(.terminal-gap) {
+    color: #8a8a93;
+    font-weight: 400;
+  }
+
+  figcaption {
+    padding: 0 1.1rem 0.85rem;
+    font-size: 0.75rem;
+    color: #8a8a93;
+  }
+</style>

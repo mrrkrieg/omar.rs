@@ -1,0 +1,262 @@
+---
+// RingCode.omar's recorded run: a token goes round three nodes, one
+// microstep per hop, until n1 stops it at 6.
+const nodes = [
+  { id: "n1", x: 160, y: 46 },
+  { id: "n2", x: 272, y: 228 },
+  { id: "n3", x: 48, y: 228 },
+];
+const arcs = [
+  { id: "n1-n2", d: "M196 82 L250 186" },
+  { id: "n2-n3", d: "M226 238 L94 238" },
+  { id: "n3-n1", d: "M70 186 L124 82" },
+];
+---
+
+<figure class="ring-demo" data-ring>
+  <svg
+    class="ring-graph"
+    viewBox="0 0 320 290"
+    role="img"
+    aria-label="Three nodes in a ring: n1 to n2 to n3 and back to n1, each wire one microstep."
+  >
+    <defs>
+      <marker
+        id="ring-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0L10 5L0 10z" fill="currentColor"></path>
+      </marker>
+    </defs>
+    {
+      arcs.map((arc) => (
+        <g class="ring-arc" data-arc={arc.id}>
+          <path d={arc.d} marker-end="url(#ring-arrow)" />
+        </g>
+      ))
+    }
+    <text class="ring-after" x="160" y="168" text-anchor="middle">after 0</text>
+    {
+      nodes.map((node) => (
+        <g class="ring-node" data-ring-node={node.id} transform={`translate(${node.x} ${node.y})`}>
+          <circle r="34" />
+          <text class="ring-name" y="-4" text-anchor="middle">{node.id}</text>
+          <text class="ring-value" data-ring-value y="16" text-anchor="middle" />
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption>
+    <div class="ring-controls" role="group" aria-label="Ring playback">
+      <button type="button" data-ring-play>Play</button>
+      <button type="button" data-ring-step>Step</button>
+      <button type="button" data-ring-replay>Replay</button>
+    </div>
+    <ol class="ring-tags" data-ring-tags aria-label="Tags in order"></ol>
+    <p class="ring-live" aria-live="polite" data-ring-live>
+      Recorded run of <code>RingCode.omar</code>. Press Play or Step.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  import ring from "../../data/home/ring-trace.json";
+
+  type Step = { tag: string; node: string; wrote: string; value: number };
+  const steps: Step[] = [];
+  for (const event of ring.events) {
+    if (event.kind !== "reaction_completed") continue;
+    const node = String(event.payload.reaction).replace("reaction::", "").split(".")[0];
+    const [port, value] = Object.entries(event.payload.writes as Record<string, number>)[0];
+    steps.push({
+      tag: `(${event.tag!.timestamp}, ${event.tag!.microstep})`,
+      node,
+      wrote: port.split(".")[1],
+      value,
+    });
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-ring]")) {
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    let shown = 0;
+    let timer = 0;
+    const next: Record<string, string> = { n1: "n1-n2", n2: "n2-n3", n3: "n3-n1" };
+
+    const render = () => {
+      const current = steps[shown - 1];
+      for (const node of root.querySelectorAll<SVGGElement>("[data-ring-node]")) {
+        const id = node.dataset.ringNode!;
+        node.classList.toggle("active", current?.node === id);
+        const value = [...steps.slice(0, shown)].reverse().find((s) => s.node === id);
+        node.querySelector("[data-ring-value]")!.textContent = value ? `${value.wrote} ${value.value}` : "";
+      }
+      for (const arc of root.querySelectorAll<SVGGElement>("[data-arc]")) {
+        arc.classList.toggle("active", current?.wrote === "out" && next[current.node] === arc.dataset.arc);
+      }
+      $("[data-ring-tags]").replaceChildren(
+        ...steps.slice(0, shown).map((s, i) => {
+          const li = document.createElement("li");
+          li.textContent = `${s.tag} ${s.node} → ${s.wrote} = ${s.value}`;
+          if (i === shown - 1) li.className = "current";
+          return li;
+        }),
+      );
+      $("[data-ring-live]").textContent = current
+        ? `Tag ${current.tag}: ${current.node} writes ${current.wrote} = ${current.value}${current.wrote === "done" ? ". The token stops." : "."}`
+        : "Recorded run of RingCode.omar. Press Play or Step.";
+      $<HTMLButtonElement>("[data-ring-step]").disabled = shown === steps.length;
+      $<HTMLButtonElement>("[data-ring-play]").textContent = timer ? "Pause" : "Play";
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      render();
+    };
+    const play = () => {
+      if (shown === steps.length) shown = 0;
+      timer = window.setInterval(() => {
+        shown += 1;
+        if (shown >= steps.length) stop();
+        render();
+      }, 900);
+      render();
+    };
+    $("[data-ring-play]").addEventListener("click", () => (timer ? stop() : play()));
+    $("[data-ring-step]").addEventListener("click", () => {
+      stop();
+      shown = Math.min(steps.length, shown + 1);
+      render();
+    });
+    $("[data-ring-replay]").addEventListener("click", () => {
+      stop();
+      shown = 0;
+      play();
+    });
+    render();
+  }
+</script>
+
+<style>
+  .ring-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    margin: 0;
+  }
+
+  .ring-graph {
+    width: 100%;
+    height: auto;
+    color: #b9b3a8;
+  }
+
+  .ring-arc path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .ring-arc.active {
+    color: #1d1b18;
+  }
+
+  .ring-arc.active path {
+    stroke-width: 3;
+  }
+
+  .ring-after {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: #77716a;
+  }
+
+  .ring-node circle {
+    fill: #fffdf9;
+    stroke: #8f887d;
+    stroke-width: 1.5;
+  }
+
+  .ring-node.active circle {
+    stroke: #1d1b18;
+    stroke-width: 3;
+  }
+
+  .ring-name {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    fill: #1d1b18;
+  }
+
+  .ring-value {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: #5f5950;
+  }
+
+  .ring-controls {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .ring-controls button {
+    font: inherit;
+    font-size: 0.85rem;
+    color: #1d1b18;
+    background: #fffdf9;
+    border: 1px solid #cfc8bc;
+    border-radius: 8px;
+    padding: 0.4rem 0.85rem;
+    min-height: 2.25rem;
+    cursor: pointer;
+  }
+
+  .ring-controls button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .ring-tags {
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: #5f5950;
+    min-height: 9.5rem;
+    display: grid;
+    align-content: start;
+    gap: 0.1rem;
+  }
+
+  .ring-tags :global(.current) {
+    color: #1d1b18;
+    font-weight: 600;
+  }
+
+  .ring-live {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    color: #5f5950;
+  }
+
+  @media (max-width: 720px) {
+    .ring-demo {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+
+    .ring-graph {
+      max-width: 300px;
+    }
+
+    .ring-demo figcaption {
+      width: 100%;
+    }
+  }
+</style>

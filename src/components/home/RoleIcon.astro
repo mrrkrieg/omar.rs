@@ -1,0 +1,73 @@
+---
+// Line icons for workflow roles, drawn on a 24 × 24 grid with a 1.75 stroke
+// so they sit with the backend marks. Used inline in HTML and in SVG.
+interface Props {
+  name:
+    | "worker"
+    | "reviewer"
+    | "gate"
+    | "trace"
+    | "proof"
+    | "ring"
+    | "terminal"
+    | "nest"
+    | "pause"
+    | "mixed";
+  x?: number;
+  y?: number;
+  size?: number;
+  svg?: boolean;
+}
+const { name, x = 0, y = 0, size = 22, svg = false } = Astro.props;
+const paths: Record<Props["name"], string[]> = {
+  worker: ["M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4Z", "M13.5 6.5l4 4"],
+  reviewer: [
+    "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z",
+    "M9 12l2 2 4-4",
+  ],
+  gate: ["M12 3l8 3v5.5c0 5-3.4 8.6-8 9.5-4.6-.9-8-4.5-8-9.5V6l8-3Z", "M9 12l2 2 4-4"],
+  trace: ["M4 6h10", "M4 12h16", "M4 18h7", "M17 4v4", "M14 16v4"],
+  proof: ["M5 4h10l4 4v12H5V4Z", "M15 4v4h4", "M8.5 14l2 2 4-4.5"],
+  ring: ["M12 4a8 8 0 1 1-7.5 5.2", "M4 4v5h5"],
+  terminal: ["M3.5 5.5h17v13h-17z", "M7 10l3 2-3 2", "M12 15h5"],
+  nest: ["M3.5 3.5h17v17h-17z", "M7.5 7.5h9v9h-9z"],
+  pause: ["M8 5v14", "M16 5v14"],
+  mixed: ["M7 7h4v4H7z", "M13 13h4v4h-4z", "M11 9h4v4"],
+};
+---
+
+{
+  svg ? (
+    <g
+      class="role-icon"
+      transform={`translate(${x} ${y}) scale(${size / 24})`}
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      {paths[name].map((d) => (
+        <path d={d} />
+      ))}
+    </g>
+  ) : (
+    <svg
+      class="role-icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      {paths[name].map((d) => (
+        <path d={d} />
+      ))}
+    </svg>
+  )
+}

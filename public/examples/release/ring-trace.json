@@ -1,0 +1,408 @@
+{
+ "program": "RingCode.omar",
+ "omar": "0.4.4 (omar main at 72c97de)",
+ "recorded": "2026-12-01",
+ "note": "Diagram events from the runtime's /v1/events stream. Sequences 0-1 (run setup) were sent before the recorder subscribed. at_ms is when the recorder received each event.",
+ "edges": [
+  {
+   "id": "connection::n1.out::n2.token",
+   "kind": "connection",
+   "source": "port::n1.out",
+   "target": "port::n2.token",
+   "delay": 0
+  },
+  {
+   "id": "connection::n2.out::n3.token",
+   "kind": "connection",
+   "source": "port::n2.out",
+   "target": "port::n3.token",
+   "delay": 0
+  },
+  {
+   "id": "connection::n3.out::n1.token",
+   "kind": "connection",
+   "source": "port::n3.out",
+   "target": "port::n1.token",
+   "delay": 0
+  }
+ ],
+ "events": [
+  {
+   "protocol_version": 1,
+   "sequence": 2,
+   "team": "RingCode",
+   "tag": null,
+   "kind": "clock_started",
+   "payload": {
+    "clock_origin": 1796098186346
+   },
+   "at_ms": 0
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 3,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 0
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 33188,
+    "ports": {
+     "n1.token": 0
+    }
+   },
+   "at_ms": 0
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 4,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 0
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "8",
+    "reaction": "reaction::n1.reaction.0"
+   },
+   "at_ms": 0
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 5,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 0
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "8",
+    "reaction": "reaction::n1.reaction.0",
+    "writes": {
+     "n1.out": 1
+    }
+   },
+   "at_ms": 7
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 6,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 1
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 6629272,
+    "ports": {
+     "n2.token": 1
+    }
+   },
+   "at_ms": 7
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 7,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 1
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "9",
+    "reaction": "reaction::n2.reaction.0"
+   },
+   "at_ms": 7
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 8,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 1
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "9",
+    "reaction": "reaction::n2.reaction.0",
+    "writes": {
+     "n2.out": 2
+    }
+   },
+   "at_ms": 14
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 9,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 2
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 13800783,
+    "ports": {
+     "n3.token": 2
+    }
+   },
+   "at_ms": 14
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 10,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 2
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "10",
+    "reaction": "reaction::n3.reaction.0"
+   },
+   "at_ms": 14
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 11,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 2
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "10",
+    "reaction": "reaction::n3.reaction.0",
+    "writes": {
+     "n3.out": 3
+    }
+   },
+   "at_ms": 20
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 12,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 3
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 19415353,
+    "ports": {
+     "n1.token": 3
+    }
+   },
+   "at_ms": 20
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 13,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 3
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "11",
+    "reaction": "reaction::n1.reaction.0"
+   },
+   "at_ms": 20
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 14,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 3
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "11",
+    "reaction": "reaction::n1.reaction.0",
+    "writes": {
+     "n1.out": 4
+    }
+   },
+   "at_ms": 25
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 15,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 4
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 24795636,
+    "ports": {
+     "n2.token": 4
+    }
+   },
+   "at_ms": 25
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 16,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 4
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "12",
+    "reaction": "reaction::n2.reaction.0"
+   },
+   "at_ms": 25
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 17,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 4
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "12",
+    "reaction": "reaction::n2.reaction.0",
+    "writes": {
+     "n2.out": 5
+    }
+   },
+   "at_ms": 30
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 18,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 5
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 30277387,
+    "ports": {
+     "n3.token": 5
+    }
+   },
+   "at_ms": 30
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 19,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 5
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "13",
+    "reaction": "reaction::n3.reaction.0"
+   },
+   "at_ms": 30
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 20,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 5
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "13",
+    "reaction": "reaction::n3.reaction.0",
+    "writes": {
+     "n3.out": 6
+    }
+   },
+   "at_ms": 36
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 21,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 6
+   },
+   "kind": "tag_advanced",
+   "payload": {
+    "lag": 35477747,
+    "ports": {
+     "n1.token": 6
+    }
+   },
+   "at_ms": 36
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 22,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 6
+   },
+   "kind": "reaction_started",
+   "payload": {
+    "invocation_id": "14",
+    "reaction": "reaction::n1.reaction.0"
+   },
+   "at_ms": 36
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 23,
+   "team": "RingCode",
+   "tag": {
+    "timestamp": 0,
+    "microstep": 6
+   },
+   "kind": "reaction_completed",
+   "payload": {
+    "invocation_id": "14",
+    "reaction": "reaction::n1.reaction.0",
+    "writes": {
+     "n1.done": 6
+    }
+   },
+   "at_ms": 41
+  },
+  {
+   "protocol_version": 1,
+   "sequence": 24,
+   "team": "RingCode",
+   "tag": null,
+   "kind": "run_completed",
+   "payload": {
+    "outputs": {
+     "n1.done": 6,
+     "n1.out": 4,
+     "n2.out": 5,
+     "n3.out": 6
+    }
+   },
+   "at_ms": 251
+  }
+ ]
+}

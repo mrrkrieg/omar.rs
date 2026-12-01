@@ -1,463 +1,815 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import AgentMachineHero from "../components/AgentMachineHero.astro";
+import ApprovalDemo from "../components/home/ApprovalDemo.astro";
+import RingDemo from "../components/home/RingDemo.astro";
+import RecordedTerminal from "../components/home/RecordedTerminal.astro";
+import RoleIcon from "../components/home/RoleIcon.astro";
+
+const base = import.meta.env.BASE_URL;
+const example = `${base}examples/release/`;
+const spec = "https://github.com/omar-os/omar/blob/main/lang/spec.md";
+const backends = [
+  { name: "Claude Code", mark: "anthropic" },
+  { name: "Codex", mark: "openai" },
+  { name: "Cursor", mark: "cursor" },
+  { name: "OpenCode", mark: "opencode" },
+  { name: "Antigravity", mark: "google" },
+  { name: "Pi", mark: null },
+];
 ---
 
 <BaseLayout
   title="Home"
-  description="Deploy deterministic, verifiable, programmable agentic workflows."
+  description="OMAR is an open-source runtime for deterministic multi-agent workflows: handoffs you can trace, and safety properties you can prove."
+  bodyClass="home"
+  themeColor="#0c0c0d"
 >
-  <AgentMachineHero lang="en" />
-
-  <!-- Features -->
-  <section class="features">
-    <div class="container">
-      <h2 class="section-title">Features</h2>
-      <div class="features-grid">
-        <div class="feature-card">
-          <h3>📜 Explicit coordination contracts</h3>
-          <p>
-            Declare typed inputs and outputs, triggers, and permitted output
-            writes. OMAR provides system-level determinism for scheduling and
-            handoffs, with compiler validation and runtime enforcement of output
-            contracts.
-          </p>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-intro">
+        <p class="eyebrow">Open-source multi-agent runtime</p>
+        <h1 id="hero-title">
+          Agent handoffs you can trace, and <em>prove</em>.
+        </h1>
+        <a class="btn-try" href="#demo" data-try-demo>Try the demo</a>
+      </div>
+      <div class="hero-more">
+        <p class="lead">
+          OMAR runs agents as a program. The wiring decides who hands what to
+          whom, the runtime records each handoff in order, and Lean checks the
+          safety properties you state.
+        </p>
+        <div class="hero-actions">
+          <nav class="hero-links" aria-label="More about OMAR">
+            <a href={`${base}docs/`}>Docs</a>
+            <a href="https://github.com/omar-os/omar">GitHub</a>
+            <a href={`${example}Release.omar`}>Example source</a>
+          </nav>
         </div>
-        <div class="feature-card">
-          <h3>🤝 Mixed agent teams</h3>
-          <p>
-            Put Claude Code, Codex, Cursor, OpenCode, Antigravity, and Pi in the
-            same workflow. Choose a backend for each role using the <a
-              href="/docs/">supported agent backends</a
-            >.
-          </p>
-        </div>
-        <div class="feature-card">
-          <h3>🪆 Teams within teams</h3>
-          <p>
-            Compose reusable, parameterized teams into deeper hierarchies. Build
-            pipelines, parallel branches, and feedback loops with explicit
-            connections between them.
-          </p>
-        </div>
-        <div class="feature-card">
-          <h3>🔎 Live visibility and direct access</h3>
-          <p>
-            Follow execution status and values in Mission Control's live
-            diagram. Open an individual agent's terminal to inspect its session
-            and interact directly.
-          </p>
-        </div>
-        <div class="feature-card">
-          <h3>🧠 Model heterogeneity</h3>
-          <p>
-            Combine fast System I models such as Jev with System II reasoning
-            models in the same workflow.
-          </p>
-        </div>
-        <div class="feature-card">
-          <h3>⏯️ Checkpointed workflows</h3>
-          <p>
-            Pause and resume workflows at well-defined checkpoints between
-            logical tags.
-          </p>
-        </div>
-        <div class="feature-card">
-          <h3>🛠️ Flexible sessions and familiar tools</h3>
-          <p>
-            Run long-lived or task-specific agents, with terminal access and the <code
-              >tmux</code
-            > controls you already use.
-          </p>
-        </div>
+        <p class="hero-note">
+          No account or API key. The demo runs in your browser.
+        </p>
+      </div>
+      <div class="hero-demo" id="demo">
+        <ApprovalDemo />
       </div>
     </div>
   </section>
 
-  <!-- Demo -->
-  <section class="demo">
-    <div class="container">
-      <figure class="demo-figure">
-        {
-          /* Silent screen capture, so it may autoplay muted and loop the way
-             the terminal cast beside it does. `playsinline` keeps iOS from
-             taking it fullscreen; controls are there because it runs for three
-             minutes and nobody should have to watch it from the top. */
-        }
-        <video
-          src={`${import.meta.env.BASE_URL}video/hierarchy.mp4`}
-          poster={`${import.meta.env.BASE_URL}video/hierarchy-poster.jpg`}
-          width="1280"
-          height="694"
-          autoplay
-          muted
-          loop
-          playsinline
-          controls
-          preload="metadata"></video>
-        <figcaption>Mission Control</figcaption>
-      </figure>
-      <figure class="demo-figure">
-        <iframe
-          title="Terminal UI demo"
-          src="https://asciinema.org/a/946195/iframe?autoplay=1&loop=1&speed=2&theme=asciinema"
-          allowfullscreen
+  <section class="band" aria-labelledby="handoffs-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <p class="eyebrow"><RoleIcon name="ring" size={16} /> Deterministic handoffs</p>
+        <h2 id="handoffs-title">The wiring decides the order.</h2>
+      </header>
+      <div class="section-body">
+        <p>
+          In <a href={`${example}RingCode.omar`}><code>RingCode.omar</code></a> a
+          token goes round three nodes. Each <code>after 0</code> wire costs one
+          microstep, so the order is fixed: n1 at (0, 0), n2 at (0, 1), and so on
+          until n1 stops the token at (0, 6). With agents in the nodes, what they
+          write can change. The order of the handoffs can't.
+        </p>
+        <RingDemo />
+        <p class="aside">
+          <strong>When a step runs long,</strong> later tags wait for it. In the
+          recorded Release run, rev-1's review took 3 s, so rev-2's tag, due at
+          3 s, started at 4.02 s. The trace records the 1.02 s lag, and nothing
+          overtook the verdict. <a href="#demo">Inspect that trace</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-proof" aria-labelledby="proof-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <p class="eyebrow"><RoleIcon name="proof" size={16} /> Formal verification</p>
+        <h2 id="proof-title">
+          Every release is preceded by approval for that exact revision.
+        </h2>
+      </header>
+      <div class="section-body">
+        <p>
+          The gate's <code>release</code> has one writer: the wire from its
+          <code>approved</code> input. Nothing else in the program may set it, so
+          the property holds for every run of the program, not only the runs
+          you tested.
+        </p>
+        <div class="proof-pair">
+          <pre class="code-light"><code><span class="c">// Release.omar, the gate</span>
+team Gate {"{"}
+    input candidate : string
+    input approved : string
+    output release : string
+
+    approved -&gt; release
+    …
+{"}"}</code></pre>
+          <pre class="code-light"><code><span class="c">-- properties.json, checked by Lean</span>
+theorem released_only_if_approved
+    (e : Execution) (hv : Valid topology e) :
+    ∀ g v, e.present g "g.release" = some v →
+      e.present g "g.approved" = some v</code></pre>
+        </div>
+        <pre class="code-light proof-run"><code><span class="p">$</span> omarc --prove Release.omar properties.json verdicts.json
+proved 2 of 2 properties of Release.omar</code></pre>
+        <div class="scope">
+          <div>
+            <h3>Proved, for every run</h3>
+            <ul>
+              <li>
+                A release carries a revision only at a tag where the gate's
+                approval holds that same revision.
+              </li>
+              <li>
+                After the first tag, that approval is the reviewer's:
+                <code>r.approved</code> holds the same revision.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Not covered</h3>
+            <ul>
+              <li>
+                Whether the reviewer judged well. The proof treats agents'
+                answers and code steps as opaque.
+              </li>
+              <li>
+                The first tag. An operator can hand the gate an approval with
+                <code>omar run --input g.approved=…</code>. We tried it, and the
+                runtime released it. The second property states that exception.
+              </li>
+              <li>
+                The runtime's own code. Proofs are about OMAR's semantics; the
+                runtime enforces the contracts those semantics assume.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="links">
+          <a href={`${example}Release.omar`}>Release.omar</a>
+          <a href={`${example}properties.json`}>properties.json</a>
+          <a href={`${example}verdicts.json`}>verdicts.json</a>
+          <a href={`${spec}#8-safety-properties`}>Safety properties in the spec</a>
+          <span class="pending">Technical article: in preparation</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mission" aria-labelledby="mc-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <p class="eyebrow"><RoleIcon name="terminal" size={16} /> Mission Control</p>
+        <h2 id="mc-title">Watch the same run live.</h2>
+      </header>
+      <div class="section-body">
+        <p>
+          Mission Control draws the program as it runs: which step is working,
+          which tag it's at, and how late the tag started. This is the Release
+          run at tag 1 s, with the reviewer still on rev-1.
+        </p>
+      </div>
+    </div>
+    <div class="wrap">
+      <figure class="capture">
+        <img
+          src={`${base}img/mission-control-release.webp`}
+          width="2400"
+          height="675"
+          alt="Mission Control showing the Release workflow running at tag 1s:0: Worker completed, Reviewer running, Gate waiting, with the run timeline below."
           loading="lazy"
-          scrolling="no"></iframe>
-        <figcaption>Terminal UI</figcaption>
+        />
+        <figcaption>
+          <a href={`${base}img/mission-control-release.webp`}>Full size</a> ·
+          Mission Control during the recorded run of
+          <code>ReleaseRecorded.omar</code>, built from omar main.
+        </figcaption>
       </figure>
-    </div>
-  </section>
-
-  <!-- Quick Start -->
-  <section class="quickstart">
-    <div class="container">
-      <h2 class="section-title">Quick Start</h2>
-      <div class="install-methods">
-        <div class="install-tabs">
-          <button class="install-tab active" data-tab="oneliner"
-            >One-Liner</button
-          >
-          <button class="install-tab" data-tab="brew">Homebrew</button>
-          <button class="install-tab" data-tab="source">From Source</button>
-        </div>
-        <div class="install-panel active" id="panel-oneliner">
-          <pre><code><span class="prompt">$</span> curl -fsSL https://omar.rs/install.sh | sh</code></pre>
-          <p class="install-note">
-            Works on macOS and Linux. Installs all binaries to <code
-              >/usr/local/bin</code
-            >.
-          </p>
-        </div>
-        <div class="install-panel" id="panel-brew">
-          <pre><code><span class="prompt">$</span> brew install omar-os/omar/omar</code></pre>
-          <p class="install-note">
-            Automatically installs tmux as a dependency.
-          </p>
-        </div>
-        <div class="install-panel" id="panel-source">
-          <pre><code><span class="prompt">$</span> git clone https://github.com/omar-os/omar.git
-<span class="prompt">$</span> cd omar && make install</code></pre>
-          <p class="install-note">
-            Requires Rust 1.89+, GNU Make, Node.js 22.13+, and elan.
+      <div class="mission-grid">
+        <RecordedTerminal />
+        <div class="mission-start">
+          <h3>Open it on your machine</h3>
+          <pre><code><span class="p">$</span> omar up -s dev --web</code></pre>
+          <p>
+            Describe a workflow, review the program OMAR drafts, and confirm to
+            run it. <a href={`${base}docs/`}>Getting started</a>
           </p>
         </div>
       </div>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <div class="step-content">
-            <h3>Prerequisites</h3>
-            <p>
-              tmux 3.0+, Git, and at least one agent backend:
-              <a
-                href="https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview"
-                >Claude Code</a
-              >,
-              <a href="https://developers.openai.com/codex/cli">Codex CLI</a>,
-              <a href="https://github.com/anomalyco/opencode">Opencode</a>,
-              <a href="https://cursor.com/cli">Cursor CLI</a>, or
-              <a href="https://antigravity.google/product/antigravity-cli"
-                >Google Antigravity CLI</a
-              >.
-            </p>
-          </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="teams-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <p class="eyebrow"><RoleIcon name="mixed" size={16} /> Teams</p>
+        <h2 id="teams-title">Bring the agents you already use.</h2>
+      </header>
+      <div class="section-body">
+        <ul class="backends" aria-label="Supported backends">
+          {
+            backends.map((backend) => (
+              <li>
+                {backend.mark ? (
+                  <span
+                    class="mark"
+                    style={`--mark: url(${base}logos/backends/${backend.mark}.svg)`}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span class="mark mark-text" aria-hidden="true">π</span>
+                )}
+                {backend.name}
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="facts">
+          <li>
+            <RoleIcon name="mixed" size={20} />
+            <span>Pick a backend per role: Codex drafts, Claude Code reviews.</span>
+          </li>
+          <li>
+            <RoleIcon name="nest" size={20} />
+            <span>Compose teams inside teams, each with typed inputs and outputs.</span>
+          </li>
+          <li>
+            <RoleIcon name="pause" size={20} />
+            <span>Pause, resume and roll back at tag boundaries.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-install" aria-labelledby="install-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <p class="eyebrow">Install</p>
+        <h2 id="install-title">Run it locally.</h2>
+      </header>
+      <div class="section-body">
+        <div class="install-tabs" role="tablist" aria-label="Install method">
+          <button role="tab" id="tab-oneliner" aria-selected="true" aria-controls="panel-oneliner" data-tab="oneliner">One-liner</button>
+          <button role="tab" id="tab-brew" aria-selected="false" aria-controls="panel-brew" data-tab="brew" tabindex="-1">Homebrew</button>
+          <button role="tab" id="tab-source" aria-selected="false" aria-controls="panel-source" data-tab="source" tabindex="-1">From source</button>
         </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <div class="step-content">
-            <h3>Launch Mission Control</h3>
-            <pre><code><span class="prompt">$</span> omar up -s dev --web</code></pre>
-            <p>
-              Opens the web UI in your browser. Describe a workflow, confirm the
-              program it drafts, and watch the run on a live diagram. Closing
-              the browser leaves the session running.
-            </p>
-          </div>
+        <div class="install-panel" role="tabpanel" id="panel-oneliner" aria-labelledby="tab-oneliner">
+          <pre class="code-light"><code><span class="p">$</span> curl -fsSL https://omar.rs/install.sh | sh</code></pre>
+          <p>macOS and Linux. Installs <code>omar</code> and <code>omarc</code> to <code>/usr/local/bin</code>.</p>
         </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <div class="step-content">
-            <h3>Or drive it from the terminal</h3>
-            <pre><code><span class="prompt">$</span> omar attach -s dev --tui</code></pre>
-            <p>
-              Attach to the same session in tmux. <code>omar down -s dev</code> stops
-              and keeps it; <code>omar rm -s dev</code> removes it and its state.
-            </p>
-          </div>
+        <div class="install-panel" role="tabpanel" id="panel-brew" aria-labelledby="tab-brew" hidden>
+          <pre class="code-light"><code><span class="p">$</span> brew install omar-os/omar/omar</code></pre>
+          <p>Installs tmux as a dependency.</p>
         </div>
+        <div class="install-panel" role="tabpanel" id="panel-source" aria-labelledby="tab-source" hidden>
+          <pre class="code-light"><code><span class="p">$</span> git clone https://github.com/omar-os/omar.git
+<span class="p">$</span> cd omar && make install</code></pre>
+          <p>Needs Rust 1.89+, GNU Make, Node.js 22.13+ and elan.</p>
+        </div>
+        <p class="links">
+          <a href={`${base}docs/`}>Docs</a>
+          <a href="https://github.com/omar-os/omar">GitHub</a>
+          <a href={`${base}docs/dev/`}>How OMAR works</a>
+        </p>
       </div>
     </div>
   </section>
 </BaseLayout>
 
-<style>
-  .prompt {
-    color: var(--text-dim);
-    user-select: none;
-  }
-
-  /* Demo */
-  .demo {
-    padding: clamp(3rem, 6vw, 5rem) 0 4rem;
-  }
-
-  .demo .container {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-    align-items: start;
-  }
-
-  .demo-figure {
-    min-width: 0;
-    margin: 0;
-  }
-
-  .demo figcaption {
-    margin-top: 0.75rem;
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--text-dim);
-    letter-spacing: 0.02em;
-  }
-
-  .demo video,
-  .demo iframe {
-    display: block;
-    width: 100%;
-    border: 1px solid rgba(140, 99, 242, 0.38);
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: #000;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
-  }
-
-  /* Its own aspect ratio, so nothing jumps while it loads. */
-  .demo video,
-  .demo iframe {
-    height: auto;
-    aspect-ratio: 1280 / 694;
-  }
-
-  /* Features */
-  .features {
-    padding: 4rem 0;
-    border-top: 1px solid var(--border);
-    background: var(--bg-surface);
-  }
-
-  .section-title {
-    font-size: 1.5rem;
-    margin-bottom: 2.5rem;
-    font-weight: 600;
-    color: var(--text-bright);
-  }
-
-  .features-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
-
-  .feature-card {
-    padding: 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: linear-gradient(
-      145deg,
-      rgba(252, 247, 240, 0.035),
-      rgba(140, 99, 242, 0.07)
-    );
-    transition:
-      border-color 0.15s ease,
-      transform 0.15s ease,
-      background 0.15s ease;
-  }
-
-  .feature-card:hover {
-    border-color: var(--border-hover);
-    background: var(--accent-soft);
-    transform: translateY(-2px);
-  }
-
-  .feature-card h3 {
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    color: var(--text-bright);
-  }
-
-  .feature-card p {
-    font-size: 0.875rem;
-    color: var(--text-dim);
-    line-height: 1.6;
-  }
-
-  /* Quick Start */
-  .quickstart {
-    padding: 4rem 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .quickstart .container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .install-methods {
-    max-width: 600px;
-    width: 100%;
-    margin-bottom: 3rem;
-    padding: 1.25rem;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-
-  .install-tabs {
-    display: flex;
-    gap: 0;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 1.25rem;
-  }
-
-  .install-tab {
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    font-size: 0.875rem;
-    padding: 0.6rem 1rem;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    font-family: inherit;
-    transition:
-      color 0.15s,
-      border-color 0.15s;
-  }
-
-  .install-tab:hover {
-    color: var(--text-bright);
-  }
-
-  .install-tab.active {
-    color: var(--accent-bright);
-    border-bottom-color: var(--accent);
-    font-weight: 500;
-  }
-
-  .install-panel {
-    display: none;
-  }
-
-  .install-panel.active {
-    display: block;
-  }
-
-  .install-note {
-    font-size: 0.825rem;
-    color: var(--text-dim);
-    margin-top: 0.75rem;
-  }
-
-  .steps {
-    max-width: 600px;
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-  }
-
-  .step {
-    display: flex;
-    gap: 1.25rem;
-    align-items: flex-start;
-  }
-
-  .step-num {
-    flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--accent-soft);
-    border: 1px solid rgba(140, 99, 242, 0.52);
-    color: var(--accent-bright);
-    font-weight: 600;
-    border-radius: 50%;
-    font-size: 0.85rem;
-  }
-
-  .step-content {
-    flex: 1;
-  }
-
-  .step-content h3 {
-    font-size: 1rem;
-    margin-bottom: 0.35rem;
-    color: var(--text-bright);
-    font-weight: 600;
-  }
-
-  .step-content p {
-    color: var(--text);
-    font-size: 0.875rem;
-    line-height: 1.6;
-  }
-
-  .step-content pre {
-    margin-top: 0.5rem;
-  }
-
-  /* Responsive */
-  @media (max-width: 768px) {
-    .demo .container {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .features-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .step {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-
-  @media (min-width: 769px) and (max-width: 960px) {
-    .features-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 480px) {
-    .install-methods {
-      padding: 1rem;
-    }
-
-    .install-tab {
-      flex: 1;
-      padding-inline: 0.35rem;
-    }
-  }
-</style>
-
 <script>
-  document.querySelectorAll(".install-tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      document
-        .querySelectorAll(".install-tab")
-        .forEach((t) => t.classList.remove("active"));
-      document
-        .querySelectorAll(".install-panel")
-        .forEach((p) => p.classList.remove("active"));
-      tab.classList.add("active");
-      document
-        .getElementById(`panel-${tab.dataset.tab}`)
-        ?.classList.add("active");
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".install-tabs [role=tab]")];
+  const select = (tab: HTMLButtonElement) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(`panel-${t.dataset.tab}`)!.hidden = !on;
+    }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (event) => {
+      const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
     });
   });
 </script>
+
+<style>
+  :global(body.home) {
+    --bg: #0c0c0d;
+    --bg-surface: #141416;
+    --bg-code: #111113;
+    --border: #26262b;
+    --border-hover: #55555c;
+    --text: #e6e2da;
+    --text-dim: #a9a6a0;
+    --text-bright: #f6f3ee;
+    --accent-bright: #f6f3ee;
+    --link: #f6f3ee;
+    --link-hover: #ffffff;
+    --header-bg: rgba(12, 12, 13, 0.92);
+    --violet: #8b5cf6;
+    --violet-hover: #7c4ddf;
+    --paper: #f6f3ee;
+    --paper-2: #efeae1;
+    --ink: #1d1b18;
+    --ink-dim: #5f5950;
+    --rule: #ddd6ca;
+    background: var(--bg);
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  @media (max-width: 480px) {
+    .wrap {
+      padding: 0 16px;
+    }
+  }
+
+  /* One grid for every section: the head in the first four columns, the
+     body in the remaining eight, so headings share one left edge. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .section-head {
+    grid-column: 1 / span 4;
+  }
+
+  .section-body {
+    grid-column: 5 / -1;
+    display: grid;
+    gap: 1.4rem;
+    align-content: start;
+  }
+
+  @media (max-width: 900px) {
+    .section-head,
+    .section-body {
+      grid-column: 1 / -1;
+    }
+
+    .section-head {
+      margin-bottom: 1.5rem;
+    }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 0.9rem;
+  }
+
+  h2 {
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 650;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .band h3 {
+    color: var(--ink);
+  }
+
+  .mission h3 {
+    color: var(--text-bright);
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--bg);
+    color: var(--text);
+    padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(3rem, 6vw, 4.5rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "intro demo"
+      "more demo";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .hero-intro {
+    grid-area: intro;
+  }
+
+  .hero-more {
+    grid-area: more;
+  }
+
+  .hero-demo {
+    grid-area: demo;
+  }
+
+  .hero-intro .btn-try {
+    margin-top: 1.75rem;
+  }
+
+  .hero .eyebrow {
+    color: var(--text-dim);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 3.7vw, 3rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    color: var(--text-bright);
+    text-wrap: balance;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: #a78bfa;
+  }
+
+  .lead {
+    margin-top: 1.25rem;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--text);
+    max-width: 34rem;
+  }
+
+  .hero-actions {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: center;
+  }
+
+  .btn-try {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.4rem;
+    border-radius: 10px;
+    background: var(--violet);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  .btn-try:hover {
+    background: var(--violet-hover);
+    color: #ffffff;
+  }
+
+  .hero-links {
+    display: flex;
+    gap: 1.1rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-links a {
+    color: var(--text-bright);
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-decoration-color: #55555c;
+    text-underline-offset: 4px;
+  }
+
+  .hero-links a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .hero-note {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  .hero-demo {
+    scroll-margin-top: 80px;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "intro"
+        "demo"
+        "more";
+      row-gap: 1.5rem;
+    }
+
+    .hero-intro .btn-try {
+      margin-top: 1.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 8.4vw, 2.6rem);
+    }
+
+    .hero {
+      padding-top: 1.25rem;
+    }
+  }
+
+  /* Warm sections */
+  .band {
+    background: var(--paper);
+    color: var(--ink);
+    padding: clamp(3.5rem, 7vw, 5.5rem) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .band-proof,
+  .band-install {
+    background: var(--paper-2);
+  }
+
+  .band p,
+  .band li {
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .band a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: #a69e90;
+    text-underline-offset: 4px;
+  }
+
+  .band a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .band code {
+    background: #e7e0d4;
+    color: var(--ink);
+  }
+
+  .aside {
+    border-left: 3px solid var(--ink);
+    padding-left: 1rem;
+  }
+
+  .code-light {
+    background: #fffdf9;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .code-light code {
+    background: none;
+  }
+
+  .code-light .c,
+  .p {
+    color: #8a8276;
+  }
+
+  .proof-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1rem;
+  }
+
+  @media (max-width: 1100px) {
+    .proof-pair {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .proof-run {
+    font-weight: 500;
+  }
+
+  .scope {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 1.4rem;
+  }
+
+  .scope ul {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .scope li {
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 720px) {
+    .scope {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.92rem;
+  }
+
+  .pending {
+    color: var(--ink-dim);
+  }
+
+  /* Mission Control: full width, dark */
+  .mission {
+    background: var(--bg);
+    color: var(--text);
+    padding: clamp(3.5rem, 7vw, 5.5rem) 0;
+  }
+
+  .mission h2 {
+    color: var(--text-bright);
+  }
+
+  .mission .eyebrow {
+    color: var(--text-dim);
+  }
+
+  .mission p {
+    color: var(--text);
+  }
+
+  .mission a {
+    color: var(--text-bright);
+    text-decoration: underline;
+    text-decoration-color: #55555c;
+    text-underline-offset: 4px;
+  }
+
+  .capture {
+    margin: 2.5rem 0 0;
+  }
+
+  .capture img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .capture figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .mission-grid {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .mission-start pre {
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  @media (max-width: 900px) {
+    .mission-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Teams */
+  .backends {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .backends li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: #fffdf9;
+    font-weight: 500;
+  }
+
+  .mark {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    background: var(--ink);
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+  }
+
+  .mark-text {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    font-weight: 700;
+    text-align: center;
+    line-height: 20px;
+  }
+
+  @media (max-width: 560px) {
+    .backends {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .facts {
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .facts li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .facts :global(.role-icon) {
+    flex: none;
+    margin-top: 0.2rem;
+  }
+
+  /* Install */
+  .install-tabs {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .install-tabs button {
+    font: inherit;
+    font-size: 0.9rem;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--ink-dim);
+    padding: 0.55rem 0.9rem;
+    cursor: pointer;
+  }
+
+  .install-tabs button[aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+    font-weight: 600;
+  }
+
+  .install-panel[hidden] {
+    display: none;
+  }
+
+  .install-panel {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .install-panel p {
+    font-size: 0.9rem;
+    color: var(--ink-dim);
+  }
+
+  .band :focus-visible,
+  .install-tabs button:focus-visible {
+    outline-color: var(--ink);
+  }
+</style>
