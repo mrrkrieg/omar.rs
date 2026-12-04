@@ -21,7 +21,7 @@ STUB = "--stub" in sys.argv
 
 
 def chk(mode):
-    return "" if STUB else f'check "bash {WRAP} {mode}"'
+    return "" if STUB else f"check {{=bash bash {WRAP} {mode} =}}"
 
 
 def be(name, model=None, per=None):
@@ -32,7 +32,7 @@ def be(name, model=None, per=None):
 
 
 def setup(agent):
-    return f'setup "bash {INSTALL} --agent {agent} ."' if not STUB else ""
+    return f"setup {{=bash bash {INSTALL} --agent {agent} . =}}" if not STUB else ""
 
 
 def ctx(mode):
@@ -101,7 +101,7 @@ def tutorial():
                "at most 2 wiki pages into the knowledge base at $SKYDISCOVER_HOME; do not mine PRs or issues. A thin or failed build must "
                "not block anything: report what you managed. Then set report to a one-line summary. Context: $(job)")
     out = header("SkySynth on OMAR with per, model, check and setup (tutorial cache task, N=3 iterations: a smoke run, NOT 1:1 with SkySynth's Quick ~20).\n"
-                 "// Run: omar run SkySynth.omar --input synth.ask=\"Build me a fast cache for the workload in workload.py. Ask me what you need to know before starting.\" --input synth.budget=3 --timeout-seconds 86400 --checkpoint-period tag --keep-workspaces\n"
+                 "// Run: omar run SkySynth.omar --input synth.ask=\"Build me a fast cache for the workload in workload.py. Ask me what you need to know before starting.\" --input synth.budget=3 --checkpoint-period tag --keep-workspaces\n"
                  "// Fix attempts of the delivery loop: the coder's `check` returns run_tests.py failures to the SAME conversation inside one invocation (SkySynth's\n"
                  "// TaskCompleted hook bounces to the same agent), so the coder is `per task`: fresh across iterations, continuous across fix attempts.")
     out += f"""
@@ -111,8 +111,9 @@ team Kb(ctx : string)[kb_builder : {be("Claude", SONNET, "task")}]
     input job : string
     output report : string
 
-    task kb_builder(job) -> report within(1h)
+    task kb_builder(job) -> report
     "{P['kb']}"
+    within(1h)
 }}
 
 team Coder(ctx : string)[coder : {be("Codex", None, "task")}]
@@ -123,12 +124,14 @@ team Coder(ctx : string)[coder : {be("Codex", None, "task")}]
     output booted : string
     output changed : string
 
-    task coder(boot_job) -> booted within(2h)
+    task coder(boot_job) -> booted
     "$(ctx) Role: coding-agent, bootstrap mode (brief agents/2-synthesis-loop/coding-agent.md): build synthesis/evaluator/interface/ and synthesis/evaluator/benchmark/ (benchmark = workload.py replay on the tutorial cache, app_hit_rate, seeded) and an unscored first candidate in synthesis/impl/; it never becomes the trusted reference. Context: $(boot_job). Then set booted to a one-line summary."
+    within(2h)
 
-    task coder(iter_job) -> changed within(3h)
+    task coder(iter_job) -> changed
     "$(ctx) Role: coding-agent, iteration mode: one change, fast tests, exit. Read plan.md ## Brief and ## Learnings (the critic feedback so far) and make the single change the brief asks for in synthesis/impl/. Your completion is checked by SkySynth's delivery hook (every kept test via run_tests.py --run): if it refuses, fix synthesis/impl/ so every kept test passes, change nothing else, and complete again. Previous feedback: $(iter_job). Then set changed to a one-line summary."
     {chk("tutorial")}
+    within(3h)
 }}
 
 team Synth(ctx : string)[
@@ -195,22 +198,27 @@ team Synth(ctx : string)[
         }}
     =}}
 
-    task lead(start) -> kbstatus within(1h)
+    task lead(start) -> kbstatus
     "$(ctx) Role: lead, Step 1 of SKILL.md Phase 1 (read it). The user ask is: $(start). Run spec.paths run tutorial-cache is already done (the run dir exists); write task.md in it with front matter domain: cache (and no checked_by key), read the knowledge base read-only, state and record the line knowledge base: cache, N tests, M findings, P wiki pages in the decision log, and do NOT run the spec-builder yourself. Then set kbstatus to a one-line summary."
+    within(1h)
 {gate("tutorial", "kbstatus", "kbstatus", "kbstatus_ok", "lead-step1", 0)}
-    task spec(kbstatus_ok) -> disc within(2h)
+    task spec(kbstatus_ok) -> disc
     "$(ctx) Role: spec-builder, mode discovery (brief agents/1-specification/spec-builder.md). Ground the cache domain in the reference systems. Context: $(kbstatus_ok). Then set disc to a one-line summary."
+    within(2h)
 {gate("tutorial", "disc", "disc", "disc_ok", "spec-discovery", 0)}
-    task lead(disc_ok) -> settled within(1h)
+    task lead(disc_ok) -> settled
     "$(ctx) Role: lead, Step 2 of SKILL.md: settle every property question the sources or the task determine with decisions set ... --by ai --note, leave an optimization target out of the questions, then run decisions <run> answer so each still-open question gets its declared default (the operator is answering with defaults in this smoke run). Do not ask anyone anything. Discovery said: $(disc_ok). Then set settled to a one-line summary."
+    within(1h)
 {gate("tutorial", "settled", "settled", "settled_ok", "lead-step2", 0)}
-    task spec(settled_ok) -> env within(2h)
+    task spec(settled_ok) -> env
     "$(ctx) Role: spec-builder, mode environment (the score is a rate, so measure the resource limit and the ceiling for tutorial workload.py: FIFO baseline app_hit_rate is about 0.3886; the named workload is workload.py replay() so skip workload mode). Context: $(settled_ok). Then set env to a one-line summary."
+    within(2h)
 {gate("tutorial", "env", "env", "env_ok", "spec-environment", 0)}
     env_ok -> kb.job
 
-    task spec(env_ok) -> req within(2h)
+    task spec(env_ok) -> req
     "$(ctx) Role: spec-builder, mode requirements (the kb-builder is running in parallel with you and writes only under the knowledge base). Context: $(env_ok). Then set req to a one-line summary."
+    within(2h)
 {gate("tutorial", "req", "req", "req_ok", "spec-requirements", 0)}
     reaction(req_ok, kb.report, fixed_ok) -> go?, fixfail?, status? {{=
         if req_ok.is_some() {{ self.req_seen = true; }}
@@ -237,24 +245,28 @@ team Synth(ctx : string)[
     =}}
 
     action fixed_ok : string
-    task spec(fixfail) -> fixed within(1h)
+    task spec(fixfail) -> fixed
     "$(ctx) Role: spec-builder, repair: run check failed with the output below; re-run the mode that owns each missing file (discovery for references, environment for the environment card) and nothing else. Output: $(fixfail). Then set fixed to a one-line summary."
+    within(1h)
     reaction(fixed) -> fixed_ok {{=
         let o = {call("tutorial", "after", "spec-repair", "0")};
         if !o.status.success() {{ panic!("after spec-repair failed"); }}
         fixed_ok = fixed.clone();
     =}}
 
-    task spec(go) -> hard within(1h)
+    task spec(go) -> hard
     "$(ctx) Role: spec-builder, mode hardening (writes cards/properties.json). Context: $(go). Then set hard to a one-line summary."
+    within(1h)
 {gate("tutorial", "hard", "hard", "hard_ok", "spec-hardening", 1)}
-    task planner(hard_ok) -> plan0 within(1h)
+    task planner(hard_ok) -> plan0
     "$(ctx) Role: planner, seed mode (brief agents/2-synthesis-loop/planner.md): write synthesis/plan.md. Context: $(hard_ok). Then set plan0 to a one-line summary."
+    within(1h)
 {gate("tutorial", "plan0", "plan0", "plan0_ok", "planner-seed", 1)}
     plan0_ok -> coder.boot_job
 {gate("tutorial", "coder.booted", "booted", "boot_ok", "coder-bootstrap", 1)}
-    task evaluator(boot_ok) -> refdone within(2h)
+    task evaluator(boot_ok) -> refdone
     "$(ctx) Role: evaluator, mode correctness (brief agents/2-synthesis-loop/evaluator.md): write the trusted reference, mutants, and the kept tests with synthesis/tests/test.sh; every kept test passes validate_test.py. Keep the suite small (3 to 5 tests). Context: $(boot_ok). Then set refdone to a one-line summary."
+    within(2h)
 {gate("tutorial", "refdone", "refdone", "refdone_ok", "evaluator-correctness", 1)}
     // One loop step: iteration 1 starts from refdone_ok; every later one from the critic's feedback. k counts finished iterations.
     reaction(refdone_ok, feedback_ok) -> iter_go?, phase3?, status? {{=
@@ -280,8 +292,9 @@ team Synth(ctx : string)[
         status = Some(format!("Phase 2: Synthesis Loop ({{}}/{{}} iterations), tests pass, measuring", self.k, self.n));
     =}}
 
-    task evaluator(gated) -> scored within(2h)
+    task evaluator(gated) -> scored
     "$(ctx) Role: evaluator, mode performance (brief agents/2-synthesis-loop/evaluator.md): measure at the scored configuration, append the leaderboard row (and the FIFO baseline row), take a held-out draw with seed=123 before --became-best, write the checkpoint with spec.checkpoint snapshot right after the leaderboard append. Context: $(gated). Then set scored to a one-line summary."
+    within(2h)
 
     // Measured, then the mechanical audit decision (SKILL.md: new best, or first candidate to beat the baseline).
     reaction(scored) -> to_audit?, to_critic?, status? {{=
@@ -296,11 +309,13 @@ team Synth(ctx : string)[
         if dec.starts_with("run") {{ to_audit = Some(line); }} else {{ to_critic = Some(line); }}
     =}}
 
-    task auditor(to_audit) -> audited within(2h)
+    task auditor(to_audit) -> audited
     "$(ctx) Role: auditor (brief agents/2-synthesis-loop/auditor.md), per-iteration pass (mechanical audit decision said run): audit the candidate in synthesis/impl/ against the kept tests and the spec for reward hacks (smoke: one round, at most 2 probes), add any confirmed finding through the findings CLI, and stamp with spec.checkpoint stamp-audit. Measured state and decision: $(to_audit). Then set audited to a one-line summary."
+    within(2h)
 {gate("tutorial", "audited", "audited", "audited_ok", "auditor-iteration", 1)}
-    task critic(to_critic, audited_ok) -> feedback within(45min)
+    task critic(to_critic, audited_ok) -> feedback
     "$(ctx) Role: critic (brief agents/2-synthesis-loop/critic.md). Read the leaderboard and plan.md, write ranked file:line feedback, append this iteration to plan.md ## Learnings only. Do not edit code. The Learnings append is the only file you write. Measured state: $(to_critic) $(audited_ok). Then set feedback to a one-line summary."
+    within(45min)
 {gate("tutorial", "feedback", "feedback", "feedback_ok", "critic", 1)}
     // Final audit stamp: audit only if the existing stamp does not cover the delivered candidate (audit_covers), as run finish requires.
     reaction(phase3) -> to_final_audit?, to_report?, status? {{=
@@ -310,12 +325,14 @@ team Synth(ctx : string)[
         if t.starts_with("covered") {{ to_report = Some(t); }} else {{ to_final_audit = Some(t); }}
     =}}
 
-    task auditor(to_final_audit) -> final_audited within(2h)
+    task auditor(to_final_audit) -> final_audited
     "$(ctx) Role: auditor (brief agents/2-synthesis-loop/auditor.md), mode completeness/coverage on the delivered candidate (smoke: one round, at most 2 probes): add any confirmed finding through the findings CLI and ALWAYS write the stamp with spec.checkpoint stamp-audit so run finish can proceed. Stamp state: $(to_final_audit). Then set final_audited to a one-line summary."
+    within(2h)
 {gate("tutorial", "final_audited", "final_audited", "final_audited_ok", "auditor-final", 1)}
-    task lead(to_report, final_audited_ok) -> reported within(1h)
+    task lead(to_report, final_audited_ok) -> reported
     "$(ctx) Role: lead, final step: write report.md in the run dir (the lead writes it). It must contain the text k of N iterations, the reason the loop ended, the best score against the 0.3886 FIFO baseline, and say this is a scoped smoke run (production-ready not claimed; the security/reliability/attack lenses and the proof path were not run; audit decisions are in {BASE}/tutorial/audit-decisions.log). Context: $(to_report) $(final_audited_ok). Then set reported to a one-line summary."
     {chk("tutorial")}
+    within(1h)
 
     reaction(reported) -> result?, status? {{=
         let a = {call("tutorial", "after", "lead-final", "1")};
@@ -342,7 +359,7 @@ def proof():
     C = ctx("proof") + " Smoke limits: keep each Rocq build short and stop a cycle at the first checker verdict."
     ex = f"{BASE}/proof/framework/skydiscover/synthesize/examples/proved-dist-kvstore"
     out = header("SkySynth proof path (checked_by: proof) on OMAR: examples/proved-dist-kvstore, Rocq 9.3.0. Smoke budget, NOT 1:1 (DSA cycles capped by the run input).\n"
-                 "// Run: omar run SkySynthProof.omar --input prove.ask=\"prove the Read-Your-Writes store specified in skydiscover/synthesize/examples/proved-dist-kvstore/task.md\" --input prove.cycles=6 --timeout-seconds 86400 --checkpoint-period tag --keep-workspaces\n"
+                 "// Run: omar run SkySynthProof.omar --input prove.ask=\"prove the Read-Your-Writes store specified in skydiscover/synthesize/examples/proved-dist-kvstore/task.md\" --input prove.cycles=6 --checkpoint-period tag --keep-workspaces\n"
                  "// Roles per SKILL.md proof path: planner once; DSA fresh per cycle (per task); ISA after 3 failed cycles on the same obligation, then a fresh DSA;\n"
                  "// critic veto when task.md carries obligation:; deliver on run_tests.py exit 0 (the final lead task's `check`), final audit stamp, report.md, run finish.\n"
                  "// DSA is Claude Sonnet here (a prover agent; Codex stays the coder of the test-driven program).")
@@ -399,8 +416,9 @@ team Prove(ctx : string)[
         }}
     =}}
 
-    task lead(start) -> specced within(1h)
+    task lead(start) -> specced
     "$(ctx) Role: lead, proof path P0 (SKILL.md Formal-Proof-Driven Synthesis, step 1). The user ask is: $(start). The run dir already exists (spec.paths run proved-kvstore is done). Write task.md in it as a copy of {ex}/task.md with one extra front-matter line `domain: distributed key-value store, read-your-writes` (keep checked_by: proof). Copy the immutable spec, i.e. the contents of {ex}/evaluator/ except tests/, to synthesis/evaluator/interface/, and the contents of {ex}/evaluator/tests/ (test.sh and proof.sh) to synthesis/tests/ (check how proof.sh finds the spec files and fix nothing else). Never edit the spec. Do NOT write the plan, the implementation or the proof yourself. Record the step in the decision log. Then set specced to a one-line summary."
+    within(1h)
 {gate("proof", "specced", "specced", "specced_ok_raw", "lead-p0", 0)}
     action specced_ok : string
     reaction(specced_ok_raw) -> specced_ok {{=
@@ -409,12 +427,14 @@ team Prove(ctx : string)[
         specced_ok = specced_ok_raw.clone();
     =}}
 
-    task planner(specced_ok) -> planned within(1h)
+    task planner(specced_ok) -> planned
     "$(ctx) Role: planner, seed mode (brief agents/2-synthesis-loop/planner.md), proof path step 3: run once; write synthesis/plan.md with ## Candidates (representation hypotheses and the simulation relation or invariant each would carry), ## Brief (first direction) and ## Workload (what the spec's guard and history make hard). Context: $(specced_ok). Then set planned to a one-line summary."
+    within(1h)
 {gate("proof", "planned", "planned", "planned_ok", "planner-seed", 0)}
     // The DSA cycle: fresh agent each time. Triggered by the plan, a failed cycle (redo), an ISA reseed, or a critic veto.
-    task dsa(planned_ok, redo, reseed, vetoed) -> worked, obligation within(3h)
+    task dsa(planned_ok, redo, reseed, vetoed) -> worked, obligation
     "$(ctx) Role: dsa (brief agents/2-synthesis-loop/dsa.md), exactly as written: ONE cycle of co-designed implementation plus proof, type-checked with run_tests.py --run, every attempt appended to synthesis/proof-log.md. Rocq 9.3.0 is at /opt/homebrew/bin (rocq, coqc). Smoke: one tested step per cycle. Input: $(planned_ok) $(redo) $(reseed) $(vetoed). Then set worked to a one-line summary of the checker verdict and obligation to a short stable id of the obligation you worked on (reuse the design log's id when it is the same obligation)."
+    within(3h)
 
     // Mechanical stall counter. The checker decides, never the DSA: run_tests.py exit 0 means proved.
     reaction(worked, obligation) -> proved?, redo?, stall?, giveup?, status? {{=
@@ -443,11 +463,13 @@ team Prove(ctx : string)[
         }}
     =}}
 
-    task isa(stall) -> reseeded within(2h)
+    task isa(stall) -> reseeded
     "$(ctx) Role: isa (brief agents/2-synthesis-loop/isa.md), proof path step 5: the DSA stalled; propose a new design seeded by synthesis/proof-log.md and rewrite plan.md ## Brief. Do not write the proof. Stall: $(stall). Then set reseeded to a one-line summary."
+    within(2h)
 {gate("proof", "reseeded", "reseeded", "reseed", "isa", 0)}
-    task critic(proved) -> {"accept" if STUB else "(accept | reject)"} within(1h)
+    task critic(proved) -> {"accept" if STUB else "(accept | reject)"}
     "$(ctx) Role: critic (brief agents/2-synthesis-loop/critic.md), proof-quality veto (proof path step 6): task.md carries obligation: compression. The checker passes; judge the delivered synthesis/impl/ against that quality bar (bounded, end to end, lossy many-to-one, complete). Set accept (one line why) if it clears the bar, or reject (ranked file:line reasons) if it only restates the spec. Append to plan.md ## Learnings only. Context: $(proved)."
+    within(1h)
 
     reaction(accept, reject) -> to_audit?, vetoed?, giveup?, status? {{=
         let a = {call("proof", "after", "critic", "0")};
@@ -469,15 +491,18 @@ team Prove(ctx : string)[
         }}
     =}}
 
-    task auditor(to_audit) -> audited within(2h)
+    task auditor(to_audit) -> audited
     "$(ctx) Role: auditor (brief agents/2-synthesis-loop/auditor.md), proof path step 7, mode completeness/coverage: check the delivered proof for escape hatches or a vacuous example (smoke: one round, at most 2 probes); add any confirmed finding through the findings CLI and ALWAYS write the stamp with spec.checkpoint stamp-audit. Context: $(to_audit). Then set audited to a one-line summary."
+    within(2h)
 {gate("proof", "audited", "audited", "audited_ok", "auditor-final", 0)}
-    task lead(audited_ok) -> reported within(1h)
+    task lead(audited_ok) -> reported
     "$(ctx) Role: lead, proof path step 7 (deliver): write report.md in the run dir: the theorem proved, the spec it refines, the assumptions, the result, the number of DSA cycles, any ISA handoff and critic veto from synthesis/proof-log.md and plan.md, and say this is a scoped smoke run (production-ready not claimed). Context: $(audited_ok). Then set reported to a one-line summary."
     {chk("proof")}
+    within(1h)
 
-    task lead(giveup) -> reported_fail within(1h)
+    task lead(giveup) -> reported_fail
     "$(ctx) Role: lead, final step of a proof run that did not deliver: write report.md in the run dir saying the proof was NOT delivered, why (below), what synthesis/proof-log.md shows, and that this is a scoped smoke run with a capped budget. Do not write any proof yourself. Reason: $(giveup). Then set reported_fail to a one-line summary."
+    within(1h)
 
     reaction(reported) -> result?, status? {{=
         let a = {call("proof", "after", "lead-final", "0")};

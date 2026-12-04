@@ -49,13 +49,13 @@ const files = `${base}examples/skysynth/`;
       <tr
         ><td>所有保留的测试通过前拒绝交付，修复在同一对话中完成</td><td
           >编码者任务上的 <code
-            >check "bash delivery_check_wrap.sh tutorial"</code
+            >{"check {=bash bash delivery_check_wrap.sh tutorial =}"}</code
           ></td
         ></tr
       >
       <tr
         ><td>智能体启动前加载 CLI 钩子（防止复用克隆的守卫）</td><td
-          >团队上的 <code>setup "bash install.sh --agent codex ."</code></td
+          >团队上的 <code>{"setup {=bash bash install.sh --agent codex . =}"}</code></td
         ></tr
       >
       <tr
@@ -71,12 +71,13 @@ const files = `${base}examples/skysynth/`;
   </p>
   <pre><code>{`team Coder(ctx : string)[coder : Codex per task]
 {
-    setup "bash .../install.sh --agent codex ."
+    setup {=bash bash .../install.sh --agent codex . =}
     input iter_job : string
     output changed : string
-    task coder(iter_job) -> changed within(3h)
+    task coder(iter_job) -> changed
     "$(ctx) Role: coding-agent, iteration mode: one change, fast tests, exit. ..."
-    check "bash .../delivery_check_wrap.sh tutorial"
+    check {=bash bash .../delivery_check_wrap.sh tutorial =}
+    within(3h)
 }`}</code></pre>
 
   <h2>角色</h2>
@@ -157,7 +158,7 @@ python3 gen.py ~/skydiscover
 omar up -s skysynth
 omar -s skysynth run SkySynth.omar \\
   --input synth.ask="Build me a fast cache for the workload in workload.py." \\
-  --input synth.budget=3 --timeout-seconds 86400 --checkpoint-period tag --keep-workspaces`}</code></pre>
+  --input synth.budget=3 --checkpoint-period tag --keep-workspaces`}</code></pre>
   <p>
     <code>python3 gen.py ~/skydiscover --stub</code> 会生成
     <code>SkySynthStub.omar</code>，在 Stub
