@@ -19,6 +19,8 @@ function mountExample(root: HTMLElement) {
   const last = coordinationSteps.length - 1;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const story = find(".coord-story");
+  const slides = root.querySelectorAll<HTMLElement>(".coord-slide");
+  const details = find<HTMLButtonElement>(".coord-details-toggle");
   let index = 0;
   let playing = false;
 
@@ -64,8 +66,10 @@ function mountExample(root: HTMLElement) {
       2,
       "0",
     );
-    find(".coord-story h3").textContent = step.title;
-    find(".coord-story p").textContent = step.summary;
+    slides.forEach((slide, i) => {
+      if (i === index) slide.removeAttribute("aria-hidden");
+      else slide.setAttribute("aria-hidden", "true");
+    });
     find(".coord-branch-arrow span").textContent = step.patch;
     find(".revision-route-line").classList.toggle("active", step.revision);
     cards.forEach(({ card, badge, description, result }, i) => {
@@ -110,6 +114,18 @@ function mountExample(root: HTMLElement) {
 
   const controls = new AbortController();
   const options = { signal: controls.signal };
+  details.hidden = false;
+  details.addEventListener(
+    "click",
+    () => {
+      const expanded = details.getAttribute("aria-expanded") !== "true";
+      details.setAttribute("aria-expanded", String(expanded));
+      details.querySelector("span")!.textContent = expanded
+        ? "Hide details"
+        : "Show details";
+    },
+    options,
+  );
   play.addEventListener(
     "click",
     () => {

@@ -111,8 +111,16 @@ const base = import.meta.env.BASE_URL;
               <span class="panel-meta">
                 Coordinator · Research · Builder · Release
               </span>
+              <span class="workflow-pan-hint" aria-hidden="true"
+                >Swipe to explore ↔</span
+              >
             </div>
-            <div class="hero-workflow-frame">
+            <div
+              class="hero-workflow-frame"
+              tabindex="0"
+              role="region"
+              aria-label="Animated agent workflow"
+            >
               <MachineTopology framed />
             </div>
             <p class="caption">

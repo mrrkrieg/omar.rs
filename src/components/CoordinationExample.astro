@@ -1,3 +1,7 @@
+---
+import { coordinationSteps } from "../lib/coordination-steps";
+---
+
 <section
   class="coordination-section"
   id="coordination"
@@ -24,12 +28,18 @@
         aria-atomic="true"
       >
         <span aria-hidden="true">01</span>
-        <div>
-          <h3>The Agent Team Is Defined</h3>
-          <p>
-            The team defines who performs the work and how results move between
-            agents, tools, and artifacts.
-          </p>
+        <div class="coord-stories">
+          {
+            coordinationSteps.map((step, index) => (
+              <div
+                class="coord-slide"
+                aria-hidden={index !== 0 ? "true" : undefined}
+              >
+                <h3>{step.title}</h3>
+                <p>{step.summary}</p>
+              </div>
+            ))
+          }
         </div>
       </div>
       <div class="coord-controls" aria-label="Illustration playback controls">
@@ -122,9 +132,19 @@
           </button>
         </div>
       </div>
+      <button
+        class="coord-details-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="coord-scene"
+        hidden
+      >
+        <span>Show details</span><i aria-hidden="true"></i>
+      </button>
       <div
+        id="coord-scene"
         class="coord-scene"
-        role="img"
+        role="group"
         aria-label="A task flows to Build Change. The patch goes to independent Review Change and Run Tests instances. An explicit Collect Results step matches the current patch, accepted review, and test references before preparing an Evidence Package. Revision feedback returns to Build Change."
       >
         <div class="coord-column coord-input-column">

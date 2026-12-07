@@ -705,6 +705,9 @@ footer nav {
     gap: 48px;
   }
 }
+.workflow-pan-hint {
+  display: none;
+}
 @media (max-width: 767px) {
   .container {
     width: calc(100% - 40px);
@@ -725,7 +728,7 @@ footer nav {
     gap: 8px;
   }
   .mobile-actions .button {
-    min-height: 38px;
+    min-height: 44px;
     padding-inline: 12px;
     border-color: var(--border);
     border-radius: 999px;
@@ -793,6 +796,11 @@ footer nav {
   }
   .panel-meta {
     display: none;
+  }
+  .workflow-pan-hint {
+    display: inline;
+    color: var(--muted);
+    font-size: 12px;
   }
   .supported {
     grid-template-columns: 1fr;
@@ -949,6 +957,10 @@ footer nav {
   font-weight: 400;
   line-height: 1;
 }
+.coord-slide[aria-hidden="true"],
+.coord-details-toggle {
+  display: none;
+}
 .coord-story h3 {
   margin: 0 0 6px;
   font-size: 21px;
@@ -988,9 +1000,12 @@ footer nav {
   font-size: 12px;
   font-weight: 600;
 }
-.coord-control:hover:not(:disabled) {
-  border-color: var(--bright);
-  background: var(--raised);
+@media (hover: hover) {
+  .coord-control:hover:not(:disabled) {
+    border-color: var(--bright);
+    background: var(--raised);
+    color: var(--heading);
+  }
 }
 .coord-control.primary {
   border-color: var(--accent);
@@ -1666,6 +1681,92 @@ footer nav {
   .coord-node p {
     min-height: 0;
   }
+  .coord-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .coord-control {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .coord-step-list {
+    width: 100%;
+  }
+  .coord-step-list button {
+    font-size: 12px;
+  }
+  .coord-stories {
+    display: grid;
+  }
+  /* All eight stories share one grid cell so playback never moves the controls. */
+  .coord-slide {
+    grid-area: 1 / 1;
+  }
+  .coord-slide[aria-hidden="true"] {
+    display: block;
+    visibility: hidden;
+  }
+  .coord-details-toggle:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0 18px 0 auto;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--bright);
+    font-size: 14px;
+  }
+  .coord-details-toggle i {
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .coord-details-toggle[aria-expanded="true"] i {
+    transform: translateY(2px) rotate(225deg);
+  }
+  .coord-details-toggle:not([hidden])[aria-expanded="false"] + .coord-scene {
+    min-height: 0;
+    gap: 10px;
+    padding: 12px 8px 18px;
+    .coord-column {
+      gap: 4px;
+    }
+    .coord-check-column {
+      padding-top: 20px;
+    }
+    .coord-node {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 6px;
+      min-height: 44px;
+      padding: 5px 10px;
+      border-radius: 9px;
+    }
+    .coord-node-top {
+      display: contents;
+    }
+    .coord-node-top b {
+      grid-area: 1 / 2;
+      min-height: 28px;
+    }
+    .coord-node h3 {
+      grid-area: 1 / 1;
+      margin: 0;
+      font-size: 16px;
+    }
+    .coord-node :is(.coord-node-top > span, p, code, strong),
+    .coord-down-arrow,
+    .coord-branch-arrow,
+    .revision-route-line {
+      display: none;
+    }
+  }
   .coord-input-column,
   .coord-output-column {
     gap: 10px;
@@ -1677,6 +1778,16 @@ footer nav {
   .verification-grid {
     grid-template-columns: 1fr;
     gap: 44px;
+  }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  .cta-quickstart-grid {
+    grid-template-columns: 1fr;
+  }
+  .quick-steps {
+    padding: 24px 0 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
   }
 }
 @media (max-width: 767px) {
@@ -1705,13 +1816,19 @@ footer nav {
     align-items: flex-start;
     flex-direction: column;
     gap: 4px;
-    padding-block: 14px;
+    padding: 10px 16px;
+  }
+  .coord-meta span:last-child {
+    font-size: clamp(12px, 3.33vw, 13px);
   }
   .coord-story {
-    min-height: 154px;
-    grid-template-columns: 38px 1fr;
-    gap: 10px;
-    padding: 20px 16px 12px;
+    min-height: 0;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px;
+    padding: 14px 14px 12px;
+  }
+  .coord-story p {
+    line-height: 1.45;
   }
   .coord-story > span {
     font-size: 28px;
@@ -1722,11 +1839,14 @@ footer nav {
   .coord-controls {
     align-items: stretch;
     flex-direction: column;
-    padding: 0 16px 18px;
+    padding: 0 14px;
   }
   .coord-transport {
     display: grid;
-    grid-template-columns: 1fr 44px 44px 64px;
+    grid-template-columns: minmax(0, 1fr) 44px 44px auto;
+  }
+  .coord-control {
+    padding-inline: 8px;
   }
   .coord-step-list {
     grid-template-columns: repeat(4, 1fr);
@@ -1775,12 +1895,13 @@ footer nav {
     padding-top: 20px;
   }
   .install-tabs {
-    gap: 18px;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 2px;
   }
   .install-tabs button {
-    flex: none;
-    font-size: 15px;
+    padding: 0 2px;
+    font-size: 14px;
   }
   .install-panel pre {
     padding: 68px 14px 18px;
@@ -1789,6 +1910,7 @@ footer nav {
   .install-panel > button {
     top: 32px;
     right: 10px;
+    min-height: 44px;
   }
   .quick-steps li {
     grid-template-columns: 38px minmax(0, 1fr);
