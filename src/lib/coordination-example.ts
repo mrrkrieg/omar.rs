@@ -16,26 +16,50 @@ function mountExample(root: HTMLElement) {
       result: card.querySelector("strong")!,
     }),
   );
-  let index = 0;
-  let timer: number | undefined;
   const last = coordinationSteps.length - 1;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const story = find(".coord-story");
+  let index = 0;
+  let playing = false;
 
-  function show(stepIndex: number, playing = false) {
-    window.clearTimeout(timer);
-    index = stepIndex;
-    const step = coordinationSteps[index];
-    const complete = index === last;
-    root.dataset.playing = String(playing);
-    play.textContent = playing
-      ? "Pause"
-      : complete
-        ? "Play Again"
-        : "Play Example";
-    previous.disabled = index === 0;
-    next.disabled = complete;
-    const status = playing ? "Loading" : complete ? "Complete" : "Paused";
+  // One clock drives the step rail, the node indicators, and the next step.
+  const clock = root.animate(
+    [{ "--coord-progress": "0" }, { "--coord-progress": "1" }],
+    { duration: 2000, fill: "both", easing: "linear" },
+  );
+  clock.pause();
+
+  function updateStatus() {
+    const activity = coordinationSteps[index].nodes
+      .filter((node) => ["active", "attention", "ready"].includes(node.state))
+      .map((node) => node.status)
+      .join(" & ");
+    const status = playing ? activity : "Paused";
     find(".coord-meta span:last-child").textContent =
       `${status} · Step ${index + 1} of ${last + 1}`;
+    play.textContent = playing
+      ? "Pause"
+      : Number(clock.currentTime) > 0
+        ? "Resume"
+        : "Play Example";
+    root.dataset.playing = String(playing);
+    story.setAttribute("aria-live", playing ? "off" : "polite");
+  }
+
+  function setPlaying(value: boolean) {
+    playing = value;
+    if (playing) clock.play();
+    else clock.pause();
+    updateStatus();
+  }
+
+  function show(stepIndex: number) {
+    index = stepIndex;
+    clock.currentTime = 0;
+    const step = coordinationSteps[index];
+    previous.disabled = index === 0;
+    next.disabled = index === last;
+    updateStatus();
     find(".coord-story > span").textContent = String(index + 1).padStart(
       2,
       "0",
@@ -57,26 +81,62 @@ function mountExample(root: HTMLElement) {
       else button.removeAttribute("aria-current");
       button.dataset.passed = String(i < index);
     });
-    if (playing)
-      timer = window.setTimeout(() => show(index + 1, index + 1 < last), 2000);
+  }
+
+  clock.onfinish = () => {
+    if (playing && clock.playState === "finished") {
+      show((index + 1) % coordinationSteps.length);
+      clock.play();
+    }
+  };
+
+  // Start on the first visit, including direct links and late scrolling.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        if (!motion.matches) setPlaying(true);
+      }
+    },
+    { rootMargin: "0px 0px -64px 0px" },
+  );
+  observer.observe(root);
+
+  function selectStep(i: number) {
+    observer.disconnect();
+    setPlaying(false);
+    show(i);
   }
 
   const controls = new AbortController();
   const options = { signal: controls.signal };
   play.addEventListener(
     "click",
-    () => show(index === last ? 0 : index, root.dataset.playing !== "true"),
+    () => {
+      observer.disconnect();
+      setPlaying(!playing);
+    },
     options,
   );
-  previous.addEventListener("click", () => show(index - 1), options);
-  next.addEventListener("click", () => show(index + 1), options);
-  reset.addEventListener("click", () => show(0), options);
+  previous.addEventListener("click", () => selectStep(index - 1), options);
+  next.addEventListener("click", () => selectStep(index + 1), options);
+  reset.addEventListener("click", () => selectStep(0), options);
   stepButtons.forEach((button, i) =>
-    button.addEventListener("click", () => show(i), options),
+    button.addEventListener("click", () => selectStep(i), options),
   );
+  motion.addEventListener(
+    "change",
+    () => {
+      if (motion.matches) setPlaying(false);
+    },
+    options,
+  );
+
   return () => {
+    observer.disconnect();
     controls.abort();
-    window.clearTimeout(timer);
+    clock.onfinish = null;
+    clock.cancel();
   };
 }
 

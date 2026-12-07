@@ -905,6 +905,11 @@ footer nav {
 .coordination-section {
   padding-top: 120px;
 }
+@property --coord-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 .coord-shell {
   overflow: hidden;
   border: 1px solid var(--border);
@@ -925,11 +930,10 @@ footer nav {
   font-weight: 600;
 }
 .coord-meta span:last-child {
-  font-family: "JetBrains Mono";
-  font-size: 9px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  color: var(--bright);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 500;
 }
 .coord-story {
   display: grid;
@@ -1016,7 +1020,7 @@ footer nav {
   border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 .coord-step-list button:hover {
   background: rgba(51, 32, 62, 0.55);
@@ -1025,12 +1029,12 @@ footer nav {
   position: relative;
   overflow: hidden;
   width: 100%;
-  height: 3px;
+  height: 5px;
   border-radius: 3px;
   background: var(--border);
 }
 .coord-step-list button[data-passed="true"] i {
-  background: #76608c;
+  background: #9278ab;
 }
 .coord-step-list button[aria-current="step"] {
   color: var(--text);
@@ -1041,27 +1045,8 @@ footer nav {
   border-radius: inherit;
   background: var(--bright);
   content: "";
+  transform: scaleX(var(--coord-progress, 0));
   transform-origin: left;
-}
-.coord-shell[data-playing="true"]
-  .coord-step-list
-  button[aria-current="step"]
-  i::after {
-  animation: coordination-step-loading 2s linear forwards;
-}
-.coord-shell[data-playing="false"]
-  .coord-step-list
-  button[aria-current="step"]
-  i::after {
-  transform: scaleX(1);
-}
-@keyframes coordination-step-loading {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
 }
 .coord-scene {
   position: relative;
@@ -1127,24 +1112,24 @@ footer nav {
     0 0 0 1px rgba(195, 166, 255, 0.18),
     0 0 28px rgba(140, 99, 242, 0.12);
 }
-.coord-shell[data-playing="true"] .coord-node[data-state="active"]::after {
+.coord-node:is(
+    [data-state="active"],
+    [data-state="attention"],
+    [data-state="ready"]
+  )::after {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset: auto 0 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--accent), var(--bright));
+  background: var(--bright);
   content: "";
+  transform: scaleX(var(--coord-progress, 0));
   transform-origin: left;
-  animation: coordination-node-loading 2s linear forwards;
 }
-@keyframes coordination-node-loading {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.coord-node[data-state="attention"]::after {
+  background: var(--coral);
+}
+.coord-node[data-state="ready"]::after {
+  background: var(--mint);
 }
 .coord-node[data-state="done"] {
   border-color: var(--mint);
@@ -1180,7 +1165,7 @@ footer nav {
 }
 .coord-node-top b {
   display: inline-flex;
-  min-height: 28px;
+  min-height: 32px;
   align-items: center;
   gap: 7px;
   padding: 0 9px;
@@ -1191,7 +1176,9 @@ footer nav {
   border-radius: 999px;
   background: rgba(140, 99, 242, 0.1);
   color: var(--bright);
-  font-size: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.15;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -1199,8 +1186,8 @@ footer nav {
   .coord-node[data-state="active"]
   .coord-node-top
   b::before {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border: 2px solid var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
     border: 2px solid color-mix(in srgb, var(--bright) 35%, transparent);
@@ -1209,6 +1196,14 @@ footer nav {
   border-radius: 50%;
   animation: coordination-status-spin 700ms linear infinite;
   content: "";
+}
+@media (prefers-reduced-motion: reduce) {
+  .coord-shell[data-playing="true"]
+    .coord-node[data-state="active"]
+    .coord-node-top
+    b::before {
+    animation: none;
+  }
 }
 @keyframes coordination-status-spin {
   to {
